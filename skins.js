@@ -217,7 +217,7 @@
 
   var KEYS=['magazine','diary','editorial','glass','bold','round','chat','note','receipt'];
   // 업종으로 처음 디자인을 고른다(매장 설정에서 바꿀 수 있다)
-  function guess(ind){ ind=String(ind||''); return /미용|헤어|바버|머리/.test(ind)?'magazine':/네일|속눈썹|왁싱|뷰티/.test(ind)?'diary':/필라테스|요가|명상/.test(ind)?'editorial':/피부|에스테|스킨|마사지/.test(ind)?'glass':/PT|헬스|짐|크로스핏|운동|주짓수|복싱/.test(ind)?'bold':/애견|반려|펫|고양이|동물/.test(ind)?'round':/치과|병원|의원|약국|한의원|클리닉/.test(ind)?'chat':/학원|교습|피아노|음악|미술|공부|과외/.test(ind)?'note':/빵|베이커리|카페|디저트|떡|식당|음식|커피/.test(ind)?'receipt':'magazine'; }
+  function guess(ind,name){ if(/로컬피드|localfeed/i.test(String(name||''))) return 'basic'; ind=String(ind||''); return /미용|헤어|바버|머리/.test(ind)?'magazine':/네일|속눈썹|왁싱|뷰티/.test(ind)?'diary':/필라테스|요가|명상/.test(ind)?'editorial':/피부|에스테|스킨|마사지/.test(ind)?'glass':/PT|헬스|짐|크로스핏|운동|주짓수|복싱/.test(ind)?'bold':/애견|반려|펫|고양이|동물/.test(ind)?'round':/치과|병원|의원|약국|한의원|클리닉/.test(ind)?'chat':/학원|교습|피아노|음악|미술|공부|과외/.test(ind)?'note':/빵|베이커리|카페|디저트|떡|식당|음식|커피/.test(ind)?'receipt':'magazine'; }
   function drawSkin(key,P,o){ var sk=S[key], pics=(o.pics&&o.pics.length?o.pics:[o.cover,o.last]).filter(Boolean), n=P.length, mids=P.slice(1,n>2?n-1:n), cnt=mids.length;
     var Pk=function(i){ return pics.length?(i===9?(o.last||pics[pics.length-1]):pics[i%pics.length]):null; };
     var make=function(fn){ var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var ctx=cv.getContext('2d'); ctx.textBaseline='top'; fn(ctx); return cv; };
