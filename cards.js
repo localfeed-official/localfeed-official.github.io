@@ -179,8 +179,8 @@
         if(o.bgm&&aOk&&window.AudioEncoder&&window.OfflineAudioContext){ var acodec=o.testOpus?'opus':'mp4a.40.2', SR=o.testOpus?48000:44100;
           mixP=AudioEncoder.isConfigSupported({codec:acodec,sampleRate:SR,numberOfChannels:2,bitrate:128000}).then(function(q){ if(!q.supported) return null;
             var dc=new OfflineAudioContext(2,1,SR); return Promise.all([dc.decodeAudioData(buf.slice(0)),dc.decodeAudioData(o.bgm.slice(0))]).then(function(ab){
-              var n=Math.ceil(dur*SR), oc=new OfflineAudioContext(2,n,SR), v=oc.createBufferSource(); v.buffer=ab[0]; v.connect(oc.destination); v.start(0);
-              var b=oc.createBufferSource(), g=oc.createGain(), vol=o.bgmVol||0.25; b.buffer=ab[1]; b.loop=true; g.gain.setValueAtTime(0,0); g.gain.linearRampToValueAtTime(vol,0.4); g.gain.setValueAtTime(vol,Math.max(0.5,dur-1.2)); g.gain.linearRampToValueAtTime(0,dur); b.connect(g); g.connect(oc.destination); b.start(0);
+              var dA=dur+(o.endCard?1.6:0), n=Math.ceil(dA*SR), oc=new OfflineAudioContext(2,n,SR), v=oc.createBufferSource(); v.buffer=ab[0]; v.connect(oc.destination); v.start(0);
+              var b=oc.createBufferSource(), g=oc.createGain(), vol=o.bgmVol||0.25; b.buffer=ab[1]; b.loop=true; g.gain.setValueAtTime(0,0); g.gain.linearRampToValueAtTime(vol,0.4); g.gain.setValueAtTime(vol,Math.max(0.5,dA-1.2)); g.gain.linearRampToValueAtTime(0,dA); b.connect(g); g.connect(oc.destination); b.start(0);
               return oc.startRendering().then(function(out){ return {buf:out,codec:acodec,sr:SR}; }); }); }).catch(function(){ return null; }); }
         return Promise.all([mixP,alP]).then(function(pr){ var mix=pr[0], AL=alignSpeech(script,pr[1],dur);
         return new Promise(function(res,rej){ var caps=AL?AL.scenes:capTimes(script,dur), CH2=AL?AL.chunks:null, cv=document.createElement('canvas'); cv.width=W; cv.height=H; var ctx=cv.getContext('2d'), lay={}, dead=false, t0=null, nOut=0, nIn=0, N=m.V.length;
@@ -190,7 +190,7 @@
           enc.configure({codec:codec,width:W,height:H,bitrate:W>=1080?7000000:4500000,framerate:fps});
           var st=capStyle(script);
           var OV={}, OVI={}; (o.overlays||[]).forEach(function(v){ if(v.kind==='ins'){ (OVI[v.n]=OVI[v.n]||[])[v.k]=v; } else OV[v.n]=v; });
-          var ZM=[1,1.16,1.05,1.22], curZ=1;   // 출연자 장면은 자막 조각이 바뀔 때마다 화면 크기를 바꿔 끊어 가는 느낌(점프 컷)을 낸다
+          var ZM=[1,1.16,1.05,1.22], curZ=1, lastTs=0;   // 출연자 장면은 자막 조각이 바뀔 때마다 화면 크기를 바꿔 끊어 가는 느낌(점프 컷)을 낸다
           function chunkAt(t){ if(!CH2) return null; for(var i=0;i<CH2.length;i++) if(t>=CH2[i].a&&t<CH2[i].b) return {c:CH2[i],i:i}; return null; }   // 일러스트·단색 장면: 그 구간은 영상 위를 그림으로 덮는다(소리는 그대로)
           function drawCap(t){ var c=null, ci=-1; for(var i=0;i<caps.length;i++) if(t>=caps[i].a&&t<caps[i].b){ c=caps[i]; ci=i; break; } if(!c) return;
             var ov=OV[ci]; if(ov){ var p=(t-c.a)/Math.max(0.1,c.b-c.a), al=OV[ci-1]?1:Math.min(1,(t-c.a)/0.12); ctx.save(); ctx.globalAlpha=Math.max(0,Math.min(1,al));   // 들어올 때만 살짝 번지고 끝은 바로 끊는다(끝에서 옅어지면 칩이 출연자 얼굴 위에 잠깐 남는다). 그림 장면이 이어지면 사이에 출연자가 비치지 않게 한다 ctx.fillStyle='#16203a'; ctx.fillRect(0,0,W,H);
@@ -200,13 +200,21 @@
             if(cc) capDraw(ctx,W,H*0.77,cc.c.t,c.hi&&cc.c.t.indexOf(c.hi)>=0?c.hi:'',st,1,lay); else if(!CH2) capDraw(ctx,W,H*0.77,c.cap,c.hi,st,Math.min(1,(t-c.a)/0.12),lay); }
           var dec=new VideoDecoder({output:function(fr){ if(dead){ fr.close(); return; } if(t0===null) t0=fr.timestamp; var ts=fr.timestamp-t0;
               var tt=ts/1e6, cz=chunkAt(tt), zz=cz?ZM[cz.i%ZM.length]:1; if(zz>1){ var sw=SW/zz, sh2=SH/zz, sx=(SW-sw)/2, sy=Math.max(0,Math.min(SH-sh2,SH*0.36-sh2*0.36)); ctx.drawImage(fr,sx,sy,sw,sh2,0,0,W,H); } else ctx.drawImage(fr,0,0,W,H); drawCap(tt); var vf=new VideoFrame(cv,{timestamp:ts,duration:fr.duration||Math.round(1e6/fps)}); fr.close();
-              enc.encode(vf,{keyFrame:nOut%fps===0}); vf.close(); nOut++; if(o.progress&&nOut%12===0) o.progress(nOut/N); },
+              enc.encode(vf,{keyFrame:nOut%fps===0}); vf.close(); nOut++; lastTs=ts; if(o.progress&&nOut%12===0) o.progress(nOut/N); },
             error:function(e){ fail('영상을 풀다 멈췄어요: '+e.message); }});
           dec.configure(cfg);
           (function feed(){ if(dead) return;
             while(nIn<N&&dec.decodeQueueSize<8&&enc.encodeQueueSize<8&&nIn-nOut<24){ var sm=m.V[nIn++]; dec.decode(new EncodedVideoChunk({type:sm.is_sync?'key':'delta',timestamp:Math.round(sm.cts*1e6/sm.timescale),duration:Math.round(sm.duration*1e6/sm.timescale),data:sm.data})); }
             if(nIn<N) return setTimeout(feed,4);
-            dec.flush().then(function(){ return enc.flush(); }).then(function(){ if(dead) return;
+            dec.flush().then(function(){   // 끝 화면(로컬피드 자체 영상만): 말이 끝난 뒤 1.6초 동안 로고를 보여 준다
+              if(o.endCard&&!dead){ var E=o.endCard, nE=Math.round(1.6*fps), fd=Math.round(1e6/fps), last=document.createElement('canvas'); last.width=W; last.height=H; last.getContext('2d').drawImage(cv,0,0);
+                for(var e=0;e<nE;e++){ var tE=e/fps, a=Math.min(1,tE/0.25), pop=tE<0.35?0.86+0.14*Math.sin(Math.min(1,tE/0.35)*Math.PI/2)+0.04*Math.sin(Math.min(1,tE/0.35)*Math.PI):1;
+                  ctx.globalAlpha=1; ctx.drawImage(last,0,0); ctx.globalAlpha=a; ctx.fillStyle=E.bg||'#16203a'; ctx.fillRect(0,0,W,H); ctx.globalAlpha=a;
+                  var ls=W*0.26*pop; if(E.img) ctx.drawImage(E.img,W/2-ls/2,H*0.4-ls/2,ls,ls);
+                  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#fff'; ctx.font='800 '+Math.round(W*0.085)+'px '+F; ctx.fillText(E.title||'',W/2,H*0.4+ls/2+W*0.09);
+                  if(E.sub){ ctx.fillStyle='rgba(255,255,255,.72)'; ctx.font='600 '+Math.round(W*0.042)+'px '+F; ctx.fillText(E.sub,W/2,H*0.4+ls/2+W*0.17); } ctx.globalAlpha=1;
+                  var ve=new VideoFrame(cv,{timestamp:lastTs+fd*(e+1),duration:fd}); enc.encode(ve,{keyFrame:e===0}); ve.close(); nOut++; } }
+              return enc.flush(); }).then(function(){ if(dead) return;
               var done=function(){ mux.finalize(); res({blob:new Blob([mux.target.buffer],{type:'video/mp4'}),w:W,h:H,dur:dur,audio:aOk,bgm:!!mix,frames:nOut,caps:caps.filter(function(c){return c.cap||(c.chips&&c.chips.length);}).length}); };
               if(mix){ var ae=new AudioEncoder({output:function(ch,meta){ mux.addAudioChunk(ch,meta); },error:function(e){ fail('소리를 섞다 멈췄어요: '+e.message); }}); ae.configure({codec:mix.codec,sampleRate:mix.sr,numberOfChannels:2,bitrate:128000});
                 var L=mix.buf.getChannelData(0), R=mix.buf.getChannelData(1), N2=mix.buf.length, step=4096;

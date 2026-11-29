@@ -24,7 +24,7 @@
   </main>
 </div>
 <script src="config.js"></script>
-<script src="cards.js?v=1129a"></script>
+<script src="cards.js?v=1129b"></script>
 <script>
 (function(){
   var K=null;
@@ -505,10 +505,11 @@
     [].forEach.call(document.querySelectorAll('[data-shbgm]'),function(el){ el.onchange=function(){ BGMSEL[el.dataset.shbgm]=el.value; render(); }; });
     [].forEach.call(document.querySelectorAll('[data-shvol]'),function(el){ el.onchange=function(){ BGMVOL[el.dataset.shvol]=el.value; }; });
     [].forEach.call(document.querySelectorAll('[data-shcap]'),function(b){ if(BUSY.sh) b.disabled=true; b.onclick=function(){ var x=(D.shorts||[]).filter(function(s){return s.id===b.dataset.shcap;})[0]; if(!x) return;
-      if(!lfCards.capTimes(x.script,10).some(function(c){return c.cap;})) return say('대본에 자막이 없어요. "자막: …" 이 있는 줄이 필요해요.');
+      if(!lfCards.shScenes(x.script).some(function(c){return c.cap||c.say;})) return say('대본에 말이나 자막이 없어요.');
+      var st0=(D.stores||[]).filter(function(s){return s.code===x.store;})[0]||{}, own=x.store==='TEST'||/로컬피드/.test(st0.name||'');   // 로컬피드 자체 영상만 끝에 로고 화면을 붙인다
       BUSY.sh=true; render(); var J=job('쇼츠 자막: 영상을 가져오는 중…'), blob=null;
       var bsel=BGMSEL[x.id]===undefined?'pop':BGMSEL[x.id], wantBgm=!!bsel;
-      _api({action:'admin_shorts',k:K,what:'file',id:x.id,value:bsel}).then(function(r){ if(!r.ok) throw new Error(r.error); J.set('쇼츠 자막: 자막을 얹는 중…'); return Promise.all((r.overlays||[]).map(function(v){ if((v.kind!=='art'&&v.kind!=='ins')||!v.data) return v; return new Promise(function(res){ var im=new Image(); im.onload=function(){ v.img=im; res(v); }; im.onerror=function(){ res(v); }; im.src='data:'+(v.mime||'image/jpeg')+';base64,'+v.data; }); })).then(function(ov){ return lfCards.caption(b64buf(r.data),x.script,{overlays:ov,bgm:r.bgm?b64buf(r.bgm):null,bgmVol:Number(BGMVOL[x.id]||0.25),progress:function(p){ J.set('쇼츠 자막: 자막을 얹는 중… '+Math.round(p*100)+'%'); }}); }); })
+      _api({action:'admin_shorts',k:K,what:'file',id:x.id,value:bsel}).then(function(r){ if(!r.ok) throw new Error(r.error); J.set('쇼츠 자막: 자막을 얹는 중…'); return Promise.all((r.overlays||[]).map(function(v){ if((v.kind!=='art'&&v.kind!=='ins')||!v.data) return v; return new Promise(function(res){ var im=new Image(); im.onload=function(){ v.img=im; res(v); }; im.onerror=function(){ res(v); }; im.src='data:'+(v.mime||'image/jpeg')+';base64,'+v.data; }); })).then(function(ov){ return (own?new Promise(function(res){ var im=new Image(); im.onload=function(){ res(im); }; im.onerror=function(){ res(null); }; im.src='icons/logo.svg'; }):Promise.resolve(null)).then(function(logo){ return lfCards.caption(b64buf(r.data),x.script,{endCard:own?{img:logo,title:'로컬피드',sub:'SNS 5채널, 대신 올려 드려요'}:null,overlays:ov,bgm:r.bgm?b64buf(r.bgm):null,bgmVol:Number(BGMVOL[x.id]||0.25),progress:function(p){ J.set('쇼츠 자막: 자막을 얹는 중… '+Math.round(p*100)+'%'); }}); }); }); })
       .then(function(o){ blob=o.blob; J.set('쇼츠 자막: 저장하는 중…'); return o.blob.arrayBuffer().then(function(buf){ return _api({action:'admin_shorts',k:K,what:'captioned',id:x.id,value:bufb64(buf)}); }).then(function(r){ if(!r.ok) throw new Error(r.error); D=norm(r); if(CAPV[x.id]) URL.revokeObjectURL(CAPV[x.id]); CAPV[x.id]=URL.createObjectURL(blob); BUSY.sh=false; J.end(); render(); say(!o.audio?'자막을 넣었어요. 다만 이 영상은 소리를 옮기지 못했어요. 알려 주세요.':wantBgm&&!o.bgm?'자막과 그림은 넣었어요. 다만 이 컴퓨터에서는 배경음악을 섞지 못했어요(말소리는 그대로예요). 크롬 최신판인지 봐 주세요.':'자막'+(wantBgm?'과 배경음악':'')+'을 넣었어요. 영상을 확인해 보세요.',o.audio&&(!wantBgm||o.bgm)); }); })
       .catch(function(e){ BUSY.sh=false; J.end(); render(); if(/^LOGIN/.test(e.message)) return logout(true); say('쇼츠 자막: '+e.message); }); };});
     shwatch();
