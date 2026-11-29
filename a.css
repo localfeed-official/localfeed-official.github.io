@@ -1,5 +1,5 @@
 /* 로컬피드 화면 공통 (디자인 A) */
-@import url('https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700&display=swap');
 :root{--t:#191F28;--s:#6B7684;--b:#2B64F5;--bg:#F2F4F6;--l:#E5E8EB;--soft:#E9F0FF;--ok:#147A45;--okbg:#E8F6EE;--warn:#8A5300;--warnbg:#FFF3DC;--bad:#B3261E;--badbg:#FDECEC}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--t);font-family:'Gothic A1','Noto Sans KR',sans-serif;letter-spacing:-0.3px;-webkit-text-size-adjust:100%}
@@ -302,3 +302,9 @@ body:has(>.phone){background:linear-gradient(160deg,#2B64F5,#1437B8 60%,#0B1B5C)
 .phone .top p{color:#DCE6FF;font-size:15px}
 .phone .card{box-shadow:0 10px 30px -18px rgba(11,27,92,.35)}
 .phone .btn{border-radius:16px;font-weight:800}
+.dpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;padding-bottom:16px}
+.dpick button{border:2px solid transparent;background:var(--bg);border-radius:14px;padding:6px;cursor:pointer;font:inherit;text-align:center}
+.dpick button.on{border-color:var(--b);background:var(--soft)}
+.dpick img,.dpick .ph{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:9px;background:#fff}
+.dpick .ph{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--s)}
+.dpick b{display:block;font-size:12.5px;margin-top:6px}
