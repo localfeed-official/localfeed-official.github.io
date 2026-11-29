@@ -176,17 +176,37 @@ h2{font-size:clamp(30px,4vw,48px);line-height:1.22;letter-spacing:-.045em;font-w
 @media (max-width:980px){.cases,.facts{grid-template-columns:1fr}.case .ph{max-width:200px}}
 
 /* 무료 */
-.offer{background:radial-gradient(80% 90% at 100% 0,#7A3BFF 0,transparent 60%),linear-gradient(160deg,var(--blue),var(--deep));color:#fff}
-.offer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
-.offer .sub{color:#DCE6FF}
-.big3{font-size:clamp(84px,13vw,170px);line-height:.9;font-weight:900;letter-spacing:-.06em;color:var(--sun);margin:0 0 6px}
-.offer ul{list-style:none;margin:0 0 18px;padding:0;background:rgba(255,255,255,.1);border-radius:24px;padding:6px 22px}
-.offer li{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.18);font-size:18px;font-weight:700}
-.offer li:last-child{border:0}
-.offer li span{font-weight:900;color:var(--sun);white-space:nowrap}
-.notice{font-size:14.5px;line-height:1.6;color:#DCE6FF}
-.notice b{color:#fff}
-@media (max-width:860px){.offer .wrap{grid-template-columns:1fr;gap:28px}}
+.offer{position:relative;overflow:hidden;color:#fff;background:radial-gradient(60% 80% at 100% 0,#7A3BFF 0,transparent 60%),radial-gradient(50% 70% at 0 100%,#13B5FF 0,transparent 60%),linear-gradient(150deg,#2B64F5,#1437B8)}
+.offer:after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(90deg,transparent,#000 60%);pointer-events:none}
+.offer .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
+.offer .kick{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 16px 6px 6px;font-weight:800;font-size:15px}
+.offer .kick span{background:var(--sun);color:#1B1B00;border-radius:999px;padding:4px 12px;font-weight:900}
+.offer h2{color:#fff;font-size:clamp(34px,4.6vw,56px);line-height:1.15;margin:0 0 18px}
+.offer h2 em{font-style:normal;color:var(--sun)}
+.offer .sub{color:#DCE6FF;margin:0 0 26px;max-width:30em}
+.coupon{display:grid;grid-template-columns:1fr auto;background:#fff;color:var(--ink);border-radius:22px;margin:0 0 26px;max-width:480px;box-shadow:0 30px 60px -28px rgba(4,12,50,.7);position:relative}
+.coupon:before,.coupon:after{content:"";position:absolute;right:118px;width:26px;height:26px;border-radius:50%;background:#2253E0}
+.coupon:before{top:-13px}.coupon:after{bottom:-13px}
+.cl{padding:18px 20px}
+.cl small{display:block;font-size:13px;font-weight:800;color:var(--blue);margin-bottom:8px}
+.cl ul{list-style:none;margin:0;padding:0;display:flex;gap:18px}
+.cl li{font-size:14px;font-weight:700;color:var(--ink2);display:flex;flex-direction:column}
+.cl li b{font-size:30px;font-weight:900;color:var(--ink);letter-spacing:-.03em;line-height:1.1}
+.cr{width:131px;border-left:2px dashed #D1D6DB;display:flex;align-items:center;justify-content:center;gap:2px}
+.cr b{font-size:64px;font-weight:900;color:var(--blue);line-height:1;letter-spacing:-.05em}
+.cr span{font-size:22px;font-weight:900;color:var(--blue);margin-top:18px}
+.weeks{display:grid;gap:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:18px;backdrop-filter:blur(6px)}
+.wk{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center}
+.wk>b{font-size:14px;font-weight:900;color:#DCE6FF}
+.th{display:grid;grid-template-columns:repeat(5,1fr) 1.05fr;gap:8px;align-items:end}
+.th>img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;box-shadow:0 8px 18px -10px rgba(0,0,0,.5)}
+.sh{position:relative;display:block;aspect-ratio:9/14;border-radius:12px;overflow:hidden;border:3px solid var(--sun)}
+.sh img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.sh i{position:absolute;left:0;right:0;bottom:0;background:var(--sun);color:#1B1B00;font-style:normal;font-size:11px;font-weight:900;text-align:center;padding:2px 0}
+.offer .notice{margin:16px 4px 0;font-size:14px;line-height:1.6;color:#DCE6FF}
+.offer .notice b{color:#fff}
+@media (max-width:900px){.offer .wrap{grid-template-columns:1fr;gap:30px}.wk{grid-template-columns:1fr;gap:6px}.th{gap:6px}.coupon{max-width:none}}
+@media (max-width:420px){.cl{padding:14px}.cl ul{gap:12px}.cl li b{font-size:24px}.cr{width:96px}.cr b{font-size:46px}.coupon:before,.coupon:after{right:83px}}
 
 #price{background:#0B1B5C;color:#fff;position:relative;overflow:hidden}
 #price:before{content:"";position:absolute;left:50%;top:-30%;width:900px;height:600px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(91,140,255,.35),transparent);pointer-events:none}
@@ -278,7 +298,7 @@ footer a{color:var(--ink2)}
   .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-18px;padding-right:18px}
   .tabs::-webkit-scrollbar{display:none}
   .tabs button{flex:none;font-size:15px;padding:10px 16px}
-  .big3{font-size:96px}
+  
   .offer li{font-size:16px;padding:14px 0}
   .plan .won b{font-size:58px}
   .last{padding:48px 0}.last .btn{width:100%}
@@ -359,14 +379,18 @@ footer a{color:var(--ink2)}
 </div></section>
 
 <section class="offer" id="free"><div class="wrap">
-  <div>
-    <p class="big3">3주</p>
-    <h2>무료로 써 보세요</h2>
-    <p class="sub">3주 뒤 계속 쓰실 때만 월 결제로 넘어가요. 체험하는 동안 결제 정보는 받지 않아요.</p>
+  <div class="ol">
+    <p class="kick"><span>선착순 5곳</span>무료 체험</p>
+    <h2><em>3주</em> 동안<br>무료로 맡겨 보세요</h2>
+    <p class="sub">신청만 하시면 다음 주부터 바로 올라가요. 3주 뒤 계속 쓰실 때만 월 결제로 넘어가고, 체험하는 동안 결제 정보는 받지 않아요.</p>
+    <div class="coupon">
+      <div class="cl"><small>3주 동안 받는 것</small><ul><li><b>15</b>카드뉴스</li><li><b>15</b>채널별 글</li><li><b>3</b>대표님 쇼츠</li></ul></div>
+      <div class="cr"><b>0</b><span>원</span></div>
+    </div>
     <a class="btn sun" href="start.html#join">무료 체험 신청하기</a>
   </div>
-  <div>
-    <ul><li>카드뉴스<span>주 5회</span></li><li>채널별 글<span>주 5회</span></li><li>대표님 얼굴 쇼츠<span>주 1편</span></li><li>받는 가게 수<span>선착순 5곳</span></li></ul>
+  <div class="or" aria-hidden="true">
+    <div class="weeks"><div class="wk"><b>1주차</b><div class="th"><img src="img/nail-c1.jpg" alt="" loading="lazy"><img src="img/hair-c2.jpg" alt="" loading="lazy"><img src="img/bake-c3.jpg" alt="" loading="lazy"><img src="img/pila-c4.jpg" alt="" loading="lazy"><img src="img/pet-c5.jpg" alt="" loading="lazy"><span class="sh"><img src="img/f-nail.jpg" alt="" loading="lazy"><i>쇼츠</i></span></div></div><div class="wk"><b>2주차</b><div class="th"><img src="img/pila-c3.jpg" alt="" loading="lazy"><img src="img/pet-c4.jpg" alt="" loading="lazy"><img src="img/skin-c5.jpg" alt="" loading="lazy"><img src="img/gym-c6.jpg" alt="" loading="lazy"><img src="img/den-c1.jpg" alt="" loading="lazy"><span class="sh"><img src="img/f-hair.jpg" alt="" loading="lazy"><i>쇼츠</i></span></div></div><div class="wk"><b>3주차</b><div class="th"><img src="img/gym-c5.jpg" alt="" loading="lazy"><img src="img/den-c6.jpg" alt="" loading="lazy"><img src="img/piano-c1.jpg" alt="" loading="lazy"><img src="img/nail-c2.jpg" alt="" loading="lazy"><img src="img/hair-c3.jpg" alt="" loading="lazy"><span class="sh"><img src="img/f-bake.jpg" alt="" loading="lazy"><i>쇼츠</i></span></div></div></div>
     <p class="notice"><b>미리 알려 드려요.</b> 무료 체험 동안에는 카드뉴스 맨 끝에 로컬피드가 만들었다는 표시 한 장이 붙어서 함께 올라가요. 유료로 쓰시면 이 장은 빠져요.</p>
   </div>
 </div></section>
