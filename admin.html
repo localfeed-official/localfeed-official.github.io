@@ -24,7 +24,7 @@
   </main>
 </div>
 <script src="config.js"></script>
-<script src="cards.js?v=1128m"></script>
+<script src="cards.js?v=1129a"></script>
 <script>
 (function(){
   var K=null;
@@ -291,6 +291,7 @@
     return '<small><b>스토리보드</b> 실제 장면 그림이에요. 이 순서로 이어져요.'+(x.ok?' <span class="chip ok">확정</span>':'')+'</small><div class="wm" style="align-items:flex-start">'+x.board.map(function(u,i){ var sc=S[i]||{};
       return '<div style="width:190px;flex:0 0 190px"><a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" loading="lazy" alt="" style="width:190px;height:338px;object-fit:cover;border-radius:10px;display:block"></a>'+
         '<small style="display:block;margin-top:6px"><b>장면 '+(i+1)+'</b>'+(sc.time?' · '+esc(sc.time):'')+'</small>'+
+        ((x.ins||[]).some(function(q){return q.n===i;})?'<div style="display:flex;gap:4px;margin:4px 0">'+(x.ins||[]).filter(function(q){return q.n===i;}).map(function(q){return '<a href="'+esc(q.u)+'" target="_blank" rel="noopener"><img src="'+esc(q.u)+'" loading="lazy" alt="" style="width:54px;height:96px;object-fit:cover;border-radius:6px"></a>';}).join('')+'<small style="align-self:center;color:#8B95A1">사이 컷</small></div>':'')+
         (sc.cap?'<div style="font-weight:800;font-size:14px;line-height:1.35;margin:4px 0;padding:4px 6px;border-radius:6px;background:#191F28;color:#fff;text-align:center">'+(sc.hi&&sc.cap.indexOf(sc.hi)>=0?esc(sc.cap).replace(esc(sc.hi),'<span style="color:#FFD600">'+esc(sc.hi)+'</span>'):esc(sc.cap))+'</div>':'')+
         (sc.say?'<small style="display:block;line-height:1.45">말: '+esc(sc.say)+'</small>':'')+
         (sc.chips&&sc.chips.length?'<div style="margin:4px 0;display:flex;flex-wrap:wrap;gap:4px">'+sc.chips.map(function(c){return '<span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:'+(c.c||'#F2F4F6')+';color:'+(!c.c||c.c==='#FEE500'?'#191F28':'#fff')+(c.c==='#010101'?';text-shadow:-1px -.5px 0 #25F4EE,1px .5px 0 #FE2C55':'')+'">'+esc(c.t)+'</span>';}).join('')+'</div>':'')+
@@ -507,7 +508,7 @@
       if(!lfCards.capTimes(x.script,10).some(function(c){return c.cap;})) return say('대본에 자막이 없어요. "자막: …" 이 있는 줄이 필요해요.');
       BUSY.sh=true; render(); var J=job('쇼츠 자막: 영상을 가져오는 중…'), blob=null;
       var bsel=BGMSEL[x.id]===undefined?'pop':BGMSEL[x.id], wantBgm=!!bsel;
-      _api({action:'admin_shorts',k:K,what:'file',id:x.id,value:bsel}).then(function(r){ if(!r.ok) throw new Error(r.error); J.set('쇼츠 자막: 자막을 얹는 중…'); return Promise.all((r.overlays||[]).map(function(v){ if(v.kind!=='art'||!v.data) return v; return new Promise(function(res){ var im=new Image(); im.onload=function(){ v.img=im; res(v); }; im.onerror=function(){ res(v); }; im.src='data:'+(v.mime||'image/jpeg')+';base64,'+v.data; }); })).then(function(ov){ return lfCards.caption(b64buf(r.data),x.script,{overlays:ov,bgm:r.bgm?b64buf(r.bgm):null,bgmVol:Number(BGMVOL[x.id]||0.25),progress:function(p){ J.set('쇼츠 자막: 자막을 얹는 중… '+Math.round(p*100)+'%'); }}); }); })
+      _api({action:'admin_shorts',k:K,what:'file',id:x.id,value:bsel}).then(function(r){ if(!r.ok) throw new Error(r.error); J.set('쇼츠 자막: 자막을 얹는 중…'); return Promise.all((r.overlays||[]).map(function(v){ if((v.kind!=='art'&&v.kind!=='ins')||!v.data) return v; return new Promise(function(res){ var im=new Image(); im.onload=function(){ v.img=im; res(v); }; im.onerror=function(){ res(v); }; im.src='data:'+(v.mime||'image/jpeg')+';base64,'+v.data; }); })).then(function(ov){ return lfCards.caption(b64buf(r.data),x.script,{overlays:ov,bgm:r.bgm?b64buf(r.bgm):null,bgmVol:Number(BGMVOL[x.id]||0.25),progress:function(p){ J.set('쇼츠 자막: 자막을 얹는 중… '+Math.round(p*100)+'%'); }}); }); })
       .then(function(o){ blob=o.blob; J.set('쇼츠 자막: 저장하는 중…'); return o.blob.arrayBuffer().then(function(buf){ return _api({action:'admin_shorts',k:K,what:'captioned',id:x.id,value:bufb64(buf)}); }).then(function(r){ if(!r.ok) throw new Error(r.error); D=norm(r); if(CAPV[x.id]) URL.revokeObjectURL(CAPV[x.id]); CAPV[x.id]=URL.createObjectURL(blob); BUSY.sh=false; J.end(); render(); say(!o.audio?'자막을 넣었어요. 다만 이 영상은 소리를 옮기지 못했어요. 알려 주세요.':wantBgm&&!o.bgm?'자막과 그림은 넣었어요. 다만 이 컴퓨터에서는 배경음악을 섞지 못했어요(말소리는 그대로예요). 크롬 최신판인지 봐 주세요.':'자막'+(wantBgm?'과 배경음악':'')+'을 넣었어요. 영상을 확인해 보세요.',o.audio&&(!wantBgm||o.bgm)); }); })
       .catch(function(e){ BUSY.sh=false; J.end(); render(); if(/^LOGIN/.test(e.message)) return logout(true); say('쇼츠 자막: '+e.message); }); };});
     shwatch();
