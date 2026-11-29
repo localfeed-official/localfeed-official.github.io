@@ -190,16 +190,16 @@
           enc.configure({codec:codec,width:W,height:H,bitrate:W>=1080?7000000:4500000,framerate:fps});
           var st=capStyle(script);
           var OV={}, OVI={}; (o.overlays||[]).forEach(function(v){ if(v.kind==='ins'){ (OVI[v.n]=OVI[v.n]||[])[v.k]=v; } else OV[v.n]=v; });
-          var ZM=[1,1.16,1.05,1.22], curZ=1, lastTs=0;   // 출연자 장면은 자막 조각이 바뀔 때마다 화면 크기를 바꿔 끊어 가는 느낌(점프 컷)을 낸다
+          var ZM=[1,1.05,1.015,1.07], curZ=1, lastTs=0, ease=function(x){ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };   // 출연자 화면은 말 조각마다 아주 조금씩 부드럽게 당겼다 놓는다(툭 튀지 않게)   // 출연자 장면은 자막 조각이 바뀔 때마다 화면 크기를 바꿔 끊어 가는 느낌(점프 컷)을 낸다
           function chunkAt(t){ if(!CH2) return null; for(var i=0;i<CH2.length;i++) if(t>=CH2[i].a&&t<CH2[i].b) return {c:CH2[i],i:i}; return null; }   // 일러스트·단색 장면: 그 구간은 영상 위를 그림으로 덮는다(소리는 그대로)
           function drawCap(t){ var c=null, ci=-1; for(var i=0;i<caps.length;i++) if(t>=caps[i].a&&t<caps[i].b){ c=caps[i]; ci=i; break; } if(!c) return;
             var ov=OV[ci]; if(ov){ var p=(t-c.a)/Math.max(0.1,c.b-c.a), al=OV[ci-1]?1:Math.min(1,(t-c.a)/0.12); ctx.save(); ctx.globalAlpha=Math.max(0,Math.min(1,al));   // 들어올 때만 살짝 번지고 끝은 바로 끊는다(끝에서 옅어지면 칩이 출연자 얼굴 위에 잠깐 남는다). 그림 장면이 이어지면 사이에 출연자가 비치지 않게 한다 ctx.fillStyle='#16203a'; ctx.fillRect(0,0,W,H);
               if(ov.kind==='art'&&ov.img){ var im=ov.img, k=Math.max(W/im.width,H/im.height)*(1+0.05*p), w2=im.width*k, h2=im.height*k; ctx.drawImage(im,(W-w2)/2,(H-h2)/2,w2,h2); } ctx.restore(); } if(c.chips&&c.chips.length) chipsDraw(ctx,W,H,c.chips,(t-c.a)/Math.max(0.1,c.b-c.a),!ov); if(!c.cap&&!CH2) return;
             var cc=chunkAt(t);
-            if(cc&&!ov&&t-cc.c.a<Math.min(0.9,(cc.c.b-cc.c.a)*0.75)){ var ins=(OVI[ci]||[])[cc.c.k]; if(ins&&ins.img){ /* 사이 컷은 그 말 조각이 시작할 때 0.9초 안쪽으로만 보여 주고 다시 출연자로 돌아온다 */ var p2=(t-cc.c.a)/Math.max(0.1,cc.c.b-cc.c.a), im2=ins.img, k2=Math.max(W/im2.width,H/im2.height)*(1.02+0.06*p2), w3=im2.width*k2, h3=im2.height*k2; ctx.drawImage(im2,(W-w3)/2,(H-h3)/2,w3,h3); } }
+            if(cc&&!ov){ var ins=(OVI[ci]||[])[cc.c.k], ld=Math.min(1.4,cc.c.b-cc.c.a), el=t-cc.c.a; if(ins&&ins.img&&el<ld){ /* 사이 컷: 그 말 조각이 나오는 동안(최대 1.4초) 보여 준다. 들어오고 나갈 때 0.15초씩 부드럽게 겹친다 */ var p2=el/Math.max(0.1,ld), im2=ins.img, k2=Math.max(W/im2.width,H/im2.height)*(1.0+0.05*ease(p2)), w3=im2.width*k2, h3=im2.height*k2; ctx.save(); ctx.globalAlpha=Math.min(1,el/0.15,(ld-el)/0.15); ctx.drawImage(im2,(W-w3)/2,(H-h3)/2,w3,h3); ctx.restore(); } }
             if(cc) capDraw(ctx,W,H*0.77,cc.c.t,c.hi&&cc.c.t.indexOf(c.hi)>=0?c.hi:'',st,1,lay); else if(!CH2) capDraw(ctx,W,H*0.77,c.cap,c.hi,st,Math.min(1,(t-c.a)/0.12),lay); }
           var dec=new VideoDecoder({output:function(fr){ if(dead){ fr.close(); return; } if(t0===null) t0=fr.timestamp; var ts=fr.timestamp-t0;
-              var tt=ts/1e6, cz=chunkAt(tt), zz=cz?ZM[cz.i%ZM.length]:1; if(zz>1){ var sw=SW/zz, sh2=SH/zz, sx=(SW-sw)/2, sy=Math.max(0,Math.min(SH-sh2,SH*0.36-sh2*0.36)); ctx.drawImage(fr,sx,sy,sw,sh2,0,0,W,H); } else ctx.drawImage(fr,0,0,W,H); drawCap(tt); var vf=new VideoFrame(cv,{timestamp:ts,duration:fr.duration||Math.round(1e6/fps)}); fr.close();
+              var tt=ts/1e6, cz=chunkAt(tt), zz=cz?ZM[(cz.i-1+ZM.length*9)%ZM.length]+(ZM[cz.i%ZM.length]-ZM[(cz.i-1+ZM.length*9)%ZM.length])*ease((tt-cz.c.a)/0.6):1; if(zz>1){ var sw=SW/zz, sh2=SH/zz, sx=(SW-sw)/2, sy=Math.max(0,Math.min(SH-sh2,SH*0.36-sh2*0.36)); ctx.drawImage(fr,sx,sy,sw,sh2,0,0,W,H); } else ctx.drawImage(fr,0,0,W,H); drawCap(tt); var vf=new VideoFrame(cv,{timestamp:ts,duration:fr.duration||Math.round(1e6/fps)}); fr.close();
               enc.encode(vf,{keyFrame:nOut%fps===0}); vf.close(); nOut++; lastTs=ts; if(o.progress&&nOut%12===0) o.progress(nOut/N); },
             error:function(e){ fail('영상을 풀다 멈췄어요: '+e.message); }});
           dec.configure(cfg);
