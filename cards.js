@@ -136,7 +136,7 @@
     var k=dur/end; return S.map(function(x,i){ return {a:T[i][0]*k,b:T[i][1]*k,cap:x.cap,hi:x.hi,chips:x.chips}; }); }
   // 말을 화면 자막 조각으로 나눈다: 한 조각 12자 안팎, 낱말 중간에서 자르지 않는다(참고 영상처럼 말하는 그대로 짧게 끊어 띄운다)
   function sayChunks(say){ var out=[]; String(say||'').replace(/<[^>]*>/g,'').split(/(?<=[,.!?…~])\s+/).forEach(function(ph){ var cur='';
-      ph.split(/\s+/).filter(Boolean).forEach(function(w){ var nx=cur?cur+' '+w:w; if(cur&&nx.replace(/\s/g,'').length>11){ out.push(cur); cur=w; } else cur=nx; }); if(cur) out.push(cur); });
+      ph.split(/\s+/).filter(Boolean).forEach(function(w){ var nx=cur?cur+' '+w:w; if(cur&&nx.replace(/\s/g,'').length>9){ out.push(cur); cur=w; } else cur=nx; }); if(cur) out.push(cur); });
     return out.map(function(t){ return t.replace(/[,.…]+$/,'').trim(); }).filter(Boolean); }
   // 실제 소리에서 말하는 구간을 찾아, 글자 수만큼 그 구간에 자막 조각을 나눠 놓는다. 대본 시간 대신 실제로 말한 때에 맞춘다
   function alignSpeech(script,ab,dur){ var S=shScenes(script), ch=[]; S.forEach(function(x,n){ sayChunks(x.say).forEach(function(t,k){ ch.push({t:t,n:n,k:k,w:Math.max(1,t.replace(/\s/g,'').length)}); }); });
@@ -196,7 +196,7 @@
             var ov=OV[ci]; if(ov){ var p=(t-c.a)/Math.max(0.1,c.b-c.a), al=OV[ci-1]?1:Math.min(1,(t-c.a)/0.12); ctx.save(); ctx.globalAlpha=Math.max(0,Math.min(1,al));   // 들어올 때만 살짝 번지고 끝은 바로 끊는다(끝에서 옅어지면 칩이 출연자 얼굴 위에 잠깐 남는다). 그림 장면이 이어지면 사이에 출연자가 비치지 않게 한다 ctx.fillStyle='#16203a'; ctx.fillRect(0,0,W,H);
               if(ov.kind==='art'&&ov.img){ var im=ov.img, k=Math.max(W/im.width,H/im.height)*(1+0.05*p), w2=im.width*k, h2=im.height*k; ctx.drawImage(im,(W-w2)/2,(H-h2)/2,w2,h2); } ctx.restore(); } if(c.chips&&c.chips.length) chipsDraw(ctx,W,H,c.chips,(t-c.a)/Math.max(0.1,c.b-c.a),!ov); if(!c.cap&&!CH2) return;
             var cc=chunkAt(t);
-            if(cc&&!ov&&cc.c.k>0){ var ins=(OVI[ci]||[])[cc.c.k-1]; if(ins&&ins.img){ var p2=(t-cc.c.a)/Math.max(0.1,cc.c.b-cc.c.a), im2=ins.img, k2=Math.max(W/im2.width,H/im2.height)*(1.02+0.06*p2), w3=im2.width*k2, h3=im2.height*k2; ctx.drawImage(im2,(W-w3)/2,(H-h3)/2,w3,h3); } }
+            if(cc&&!ov&&t-cc.c.a<Math.min(0.9,(cc.c.b-cc.c.a)*0.75)){ var ins=(OVI[ci]||[])[cc.c.k]; if(ins&&ins.img){ /* 사이 컷은 그 말 조각이 시작할 때 0.9초 안쪽으로만 보여 주고 다시 출연자로 돌아온다 */ var p2=(t-cc.c.a)/Math.max(0.1,cc.c.b-cc.c.a), im2=ins.img, k2=Math.max(W/im2.width,H/im2.height)*(1.02+0.06*p2), w3=im2.width*k2, h3=im2.height*k2; ctx.drawImage(im2,(W-w3)/2,(H-h3)/2,w3,h3); } }
             if(cc) capDraw(ctx,W,H*0.77,cc.c.t,c.hi&&cc.c.t.indexOf(c.hi)>=0?c.hi:'',st,1,lay); else if(!CH2) capDraw(ctx,W,H*0.77,c.cap,c.hi,st,Math.min(1,(t-c.a)/0.12),lay); }
           var dec=new VideoDecoder({output:function(fr){ if(dead){ fr.close(); return; } if(t0===null) t0=fr.timestamp; var ts=fr.timestamp-t0;
               var tt=ts/1e6, cz=chunkAt(tt), zz=cz?ZM[cz.i%ZM.length]:1; if(zz>1){ var sw=SW/zz, sh2=SH/zz, sx=(SW-sw)/2, sy=Math.max(0,Math.min(SH-sh2,SH*0.36-sh2*0.36)); ctx.drawImage(fr,sx,sy,sw,sh2,0,0,W,H); } else ctx.drawImage(fr,0,0,W,H); drawCap(tt); var vf=new VideoFrame(cv,{timestamp:ts,duration:fr.duration||Math.round(1e6/fps)}); fr.close();
