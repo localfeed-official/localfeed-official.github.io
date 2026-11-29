@@ -24,7 +24,7 @@
   </main>
 </div>
 <script src="config.js"></script>
-<script src="cards.js?v=1129c"></script>
+<script src="cards.js?v=1129d"></script>
 <script>
 (function(){
   var K=null;
@@ -291,7 +291,7 @@
     return '<small><b>스토리보드</b> 실제 장면 그림이에요. 이 순서로 이어져요.'+(x.ok?' <span class="chip ok">확정</span>':'')+'</small><div class="wm" style="align-items:flex-start">'+x.board.map(function(u,i){ var sc=S[i]||{};
       return '<div style="width:190px;flex:0 0 190px"><a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" loading="lazy" alt="" style="width:190px;height:338px;object-fit:cover;border-radius:10px;display:block"></a>'+
         '<small style="display:block;margin-top:6px"><b>장면 '+(i+1)+'</b>'+(sc.time?' · '+esc(sc.time):'')+'</small>'+
-        ((x.ins||[]).some(function(q){return q.n===i;})?'<div style="display:flex;gap:4px;margin:4px 0">'+(x.ins||[]).filter(function(q){return q.n===i;}).map(function(q){return '<a href="'+esc(q.u)+'" target="_blank" rel="noopener"><img src="'+esc(q.u)+'" loading="lazy" alt="" style="width:54px;height:96px;object-fit:cover;border-radius:6px"></a>';}).join('')+'<small style="align-self:center;color:#8B95A1">사이 컷</small></div>':'')+
+        ((x.ins||[]).some(function(q){return q.n===i;})?'<div style="display:flex;gap:4px;margin:4px 0">'+(x.ins||[]).filter(function(q){return q.n===i;}).map(function(q){var C=(lfCards.sayChunks?lfCards.sayChunks(sc.say):[])[q.k]||''; return '<div style="width:62px"><a href="'+esc(q.u)+'" target="_blank" rel="noopener"><img src="'+esc(q.u)+'" loading="lazy" alt="" style="width:62px;height:110px;object-fit:cover;border-radius:6px;display:block"></a>'+(C?'<small style="display:block;font-size:10px;line-height:1.3;color:#8B95A1">“'+esc(C)+'”</small>':'')+(can?'<button class="link" style="font-size:11px" data-shins="'+esc(x.id)+'|'+i+'|'+q.k+'">고치기</button>':'')+'</div>';}).join('')+'<small style="align-self:center;color:#8B95A1">사이 컷</small></div>':'')+
         (sc.cap?'<div style="font-weight:800;font-size:14px;line-height:1.35;margin:4px 0;padding:4px 6px;border-radius:6px;background:#191F28;color:#fff;text-align:center">'+(sc.hi&&sc.cap.indexOf(sc.hi)>=0?esc(sc.cap).replace(esc(sc.hi),'<span style="color:#FFD600">'+esc(sc.hi)+'</span>'):esc(sc.cap))+'</div>':'')+
         (sc.say?'<small style="display:block;line-height:1.45">말: '+esc(sc.say)+'</small>':'')+
         (sc.chips&&sc.chips.length?'<div style="margin:4px 0;display:flex;flex-wrap:wrap;gap:4px">'+sc.chips.map(function(c){return '<span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:'+(c.c||'#F2F4F6')+';color:'+(!c.c||c.c==='#FEE500'?'#191F28':'#fff')+(c.c==='#010101'?';text-shadow:-1px -.5px 0 #25F4EE,1px .5px 0 #FE2C55':'')+'">'+esc(c.t)+'</span>';}).join('')+'</div>':'')+
@@ -496,8 +496,11 @@
         .then(function(L){ return _api({action:'admin_shorts',k:K,what:'who_photos',store:st,value:JSON.stringify({kind:kind,imgs:L})}); }).then(function(r){ if(!r.ok) throw new Error(r.error); D=norm(r); BUSY.who=false; J.end(); render(); say('사진을 받았어요. 출연자로 등록하는 중이에요.',true); })
         .catch(function(e){ BUSY.who=false; J.end(); render(); if(/^LOGIN/.test(e.message)) return logout(true); say('출연자: '+e.message); }); };
       inp.click(); };});
+    [].forEach.call(document.querySelectorAll('[data-shins]'),function(b){b.onclick=function(){ var a=b.dataset.shins.split('|');
+      var v=window.prompt('이 사이 컷을 어떻게 고칠까요? 사진에서 바꿀 것을 말하듯 적어 주세요(예: 손님들이 계산대 앞에서 사장님을 보고 줄 서 있게). 이 사진만 다시 만들어요. 빼려면 "빼줘"라고 적어 주세요.',''); if(v===null||!v.trim()) return;
+      call({action:'admin_shorts',what:'ins_fix',id:a[0],value:JSON.stringify({n:Number(a[1]),k:Number(a[2]),memo:v.trim()})},b); };});
     [].forEach.call(document.querySelectorAll('[data-shfix]'),function(b){b.onclick=function(){ var a=b.dataset.shfix.split('|');
-      var v=window.prompt('장면 '+(Number(a[1])+1)+'을 어떻게 고칠까요? 그림(구도, 행동, 표정, 옷)이나 말, 자막 중 바꿀 것을 말하듯 적어 주세요. 그림을 바꾸면 이 장면만 다시 그려요.',''); if(v===null||!v.trim()) return;
+      var v=window.prompt('장면 '+(Number(a[1])+1)+'을 어떻게 고칠까요? 출연자 그림(구도, 행동, 표정)이나 말, 자막 중 바꿀 것을 말하듯 적어 주세요. 그림을 바꾸면 이 장면만 다시 그려요. 사이 컷은 사이 컷 아래의 "고치기"로 따로 고쳐요.',''); if(v===null||!v.trim()) return;
       call({action:'admin_shorts',what:'pic_fix',id:a[0],value:JSON.stringify({n:Number(a[1]),memo:v.trim()})},b); };});
     [].forEach.call(document.querySelectorAll('[data-shmake]'),function(b){b.onclick=function(){ var a=b.dataset.shmake.split('|'), hi=a[1]==='720p', mg=a[1]==='magi';
       if(!window.confirm('이 장면 그림으로 영상을 만들까요?\n\n'+(mg?'MAGI-2(1080p): 1초에 0.08달러. 12초면 약 1달러(1,400원쯤)':hi?'Seedance 게시용(720p): 1초에 약 0.3~0.5달러. 12초면 약 4~6달러(5천~8천 원)':'Seedance 시험용(480p): 1초에 약 0.15~0.2달러. 12초면 약 2~2.5달러(3천 원쯤)')+'\n힉스필드 API 잔액에서 빠지고, 누르면 되돌릴 수 없어요.')) return;

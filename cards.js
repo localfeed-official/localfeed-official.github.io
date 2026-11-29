@@ -323,7 +323,7 @@
     if(sc.say){ ctx.fillStyle='rgba(255,255,255,.55)'; ctx.font='700 34px '+F; ctx.fillText('말',M,1610); var sy=wordFit(ctx,'“'+sc.say+'”',VW-M*2,5,[50,46,42,38],'500'); ctx.fillStyle='rgba(255,255,255,.92)'; ctx.font='500 '+sy.size+'px '+F; lines(ctx,sy.lines.slice(0,4),M,1660,Math.round(sy.size*1.45)); }
     return cv; }
   window.lfCards={ parse:parse,
-    caption:caption, capTimes:capTimes,
+    caption:caption, capTimes:capTimes, sayChunks:sayChunks,
     shScenes:shScenes, capStyle:capStyle, shBoard:function(script,o){ var S=shScenes(script), st=capStyle(script); o=o||{}; o.style=st; return S.map(function(s,i){ return shDraw(s,i,S.length,o); }); },
     ttScenes:ttScenes, ttFrames:function(text,o){ var S=ttScenes(text); if(S.length<3) return []; return S.map(function(s,i){ return ttDraw(s,i,S.length,o||{}); }); },
     daangn:dgParts, daangnBanner:dgBanner,
