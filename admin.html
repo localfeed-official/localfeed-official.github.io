@@ -34,6 +34,16 @@
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function say(t,good){var m=$('msg'); m.textContent=t||''; m.className=t?('msg banner'+(good?' good':'')):'msg'; if(t){ try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);} }}
   function copy(t,btn){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){var o=btn.textContent;btn.textContent='복사됨';setTimeout(function(){btn.textContent=o},1200);}).catch(function(){window.prompt('길게 눌러 복사하세요',t);}); }
+  function costBox(s){ var CC=D.cost||{}, C=(CC.stores||{})[s.code], fx=CC.fx||1450, own=ownStore(s.code), won=function(u){return Math.round(u*fx).toLocaleString()+'원';};
+    if(!C&&!own) return '';
+    if(!C) return '<div class="box"><h2>원가</h2><p class="empty" style="text-align:left">아직 쓴 돈이 없어요. 기획·글·그림·영상을 만들면 여기에 쌓여요.</p></div>';
+    var W=D.works.filter(function(c){return c.store===s.code;}), nS=W.filter(function(c){return /^쇼츠/.test(c.form);}).length, nC=W.length-nS, sh=0;
+    Object.keys(C.jobs).forEach(function(j){ if(/^쇼츠/.test(j)) sh+=C.jobs[j]; });
+    var oth=C.total-sh, pc=nC?oth/nC:0, ps=nS?sh/nS:0, from=C.from?new Date(C.from):null;
+    return '<div class="box"><div class="hd" style="margin:0 0 6px"><div><h2 style="margin:0">원가 '+won(C.total)+'</h2><small>'+(from?(from.getMonth()+1)+'월 '+from.getDate()+'일 '+from.getHours()+'시부터':'처음부터')+' · 글 '+won(C.kind['글'])+' · 그림 '+won(C.kind['그림'])+' · 영상 '+won(C.kind['영상'])+' (대략, 1달러 '+fx+'원)</small></div></div>'+
+      '<div class="kv"><span>주별</span><p>'+Object.keys(C.weeks).sort().map(function(w){return md(w).replace('-','/')+' 주 '+won(C.weeks[w]);}).join(' · ')+'</p></div>'+
+      '<div class="kv"><span>한 건당</span><p>카드뉴스 '+(nC?'약 '+won(pc)+' ('+nC+'건, 기획 몫 포함)':'아직 없음')+' · 쇼츠 '+(nS?'약 '+won(ps)+' ('+nS+'편)':'아직 없음')+'</p></div>'+
+      (nC||nS?'<div class="kv"><span>3주 예상</span><p>일반 매장(카드 15 + 쇼츠 3) 약 '+won(pc*15+ps*3)+' · 로컬피드 주 7일(카드 12 + 쇼츠 9) 약 '+won(pc*12+ps*9)+(nC&&nS?'':' · 아직 한쪽 건수가 없어 그쪽은 0으로 셈')+'</p></div>':'')+'</div>'; }
   function cost(code){ var u=((D.usage||{}).month||{})[code]||0; return '약 '+Math.round(u*1450).toLocaleString()+'원'; }
   var BUSY={make:false,cards:false,bulk:false};
   // 글 만들기: 한 건마다 짧은 글 → 블로그 글 순서로 따로 요청한다. 메뉴를 옮겨도 계속 돈다.
@@ -268,7 +278,7 @@
     var note={place:s.online?'온라인 매장':'',intro:[I.dong,I.industry].filter(Boolean).join(' · '),photos:'매장 '+f.store+'장 · 얼굴 '+f.face+'장'+(T.photos?' · 동의 '+T.photos:''),voice:st.voice==='skip'?'자막만':'녹음 '+f.voice+'개'+(T.voice?' · 동의 '+T.voice:''),blog:s.blogUrl,daangn:s.daangn,igbiz:T.igbiz?'전환 '+T.igbiz+(T.tester?' · 테스터 등록 '+T.tester:' · 테스터 등록 필요'):'',ig:s.igName,th:s.thName,tt:s.ttName};
     var cs=D.contents.filter(function(c){return c.store===s.code}), ps=D.publishes.filter(function(p){return p.store===s.code});
     function kv(k,v){return v?'<div class="kv"><span>'+k+'</span><p>'+esc(v)+'</p></div>':'';}
-    var head='<div class="hd"><div><button class="link" data-tab="stores">← 매장 목록</button><h1>'+esc(s.name)+'</h1><small>'+esc([s.dong,s.industry,s.code,s.phone,s.joined?'가입 '+s.joined:'',s.noPin?'로그인 아직 안 정함':'','이번 달 작성 비용 '+cost(s.code)].filter(Boolean).join(' · '))+'</small></div><div class="acts">'+(s.research?'<button class="btn sm sec" data-planmake="'+esc(s.code)+'" data-week="'+esc(D.nextWeek||'')+'">다음 주 기획 만들기</button>':'')+'<button class="btn sm gray" data-done="resetpin" data-store="'+esc(s.code)+'">비밀번호 다시 정하기</button><button class="btn sm gray" style="color:var(--bad)" data-done="remove" data-store="'+esc(s.code)+'" data-name="'+esc(s.name)+'">삭제</button></div></div>';
+    var head='<div class="hd"><div><button class="link" data-tab="stores">← 매장 목록</button><h1>'+esc(s.name)+'</h1><small>'+esc([s.dong,s.industry,s.code,s.phone,s.joined?'가입 '+s.joined:'',s.noPin?'로그인 아직 안 정함':'','이번 달 쓴 돈 '+cost(s.code)].filter(Boolean).join(' · '))+'</small></div><div class="acts">'+(s.research?'<button class="btn sm sec" data-planmake="'+esc(s.code)+'" data-week="'+esc(D.nextWeek||'')+'">다음 주 기획 만들기</button>':'')+(ownStore(s.code)?'<button class="btn sm gray" data-wipe="'+esc(s.code)+'">처음부터 다시</button>':'')+'<button class="btn sm gray" data-done="resetpin" data-store="'+esc(s.code)+'">비밀번호 다시 정하기</button><button class="btn sm gray" style="color:var(--bad)" data-done="remove" data-store="'+esc(s.code)+'" data-name="'+esc(s.name)+'">삭제</button></div></div>';
     var setup='<div class="two"><div><div class="box"><h2>시작하기 '+nDone(s)+' / '+KEYS.length+'</h2>'+KEYS.map(function(k,i){return '<div class="line"><span class="num '+(ok(st[k])?'on':'')+'">'+(i+1)+'</span><div class="g"><b>'+KNAME[k]+'</b><small>'+esc(note[k]||'')+'</small></div>'+(k==='ig'&&st.igbiz==='done'&&st.tester!=='done'?'<span class="chip warn">테스터 등록</span>':chip(st[k],k==='ig'||k==='th'||k==='tt'?'연결':'완료'))+'</div>';}).join('')+'</div></div>'+
       '<div><div class="box"><h2>이용 기간</h2><div style="padding-bottom:14px;line-height:2.2">'+plan(s)+'</div></div>'+
       '<div class="box"><h2>가게 소개</h2><div style="padding-bottom:10px">'+(I.menu?kv('업종·동네',[I.industry,I.dong].join(' · '))+kv('대표 메뉴',I.menu)+kv('주 손님',I.customer)+kv('자랑',I.strong)+kv('닮고 싶은 곳',I.like)+kv('매장 주소',s.place):'<p class="empty">아직 적지 않았습니다.</p>')+'</div></div>'+
@@ -284,7 +294,7 @@
     var body=STAB==='shorts'?shortsHtml(s):STAB==='ref'?refsHtml(s):STAB==='prof'?profHtml(s):STAB==='plan'?pgroups(P,false):STAB==='work'?wlist(Wk,false):STAB==='pub'?pubs:STAB==='set'?setup:
       '<div class="box"><h2>'+(act.length?'지금 이 매장에서 할 일 '+act.length+'건':'지금 할 일이 없어요')+'</h2>'+(act.length?todoHtml(act):'<p class="empty" style="text-align:left">'+(wait.length?'매장 대표님의 답을 기다리는 중이에요.':'다음 차례가 오면 여기에 떠요.')+'</p>')+'</div>'+
       (wait.length?'<div class="box"><h2>기다리는 것 '+wait.length+'건</h2>'+todoHtml(wait)+'</div>':'')+shTodo(s);
-    return head+stepper+tabbar+body;
+    return head+stepper+costBox(s)+tabbar+body;
   };
   // 사람이 나오는 쇼츠 제작 판: 고르고 확인하는 곳. 분석·대본·장면 그림·영상은 Claude 대화에서 만들어 '쇼츠' 탭에 적는다.
   function sceneCards(x){ var S=[]; try{ S=lfCards.shScenes(x.script); }catch(e){} var can=x.stage==='스토리보드'&&!x.run;
@@ -410,6 +420,8 @@
     [].forEach.call(document.querySelectorAll('[data-prof]'),function(b){b.onclick=function(){ var w=b.dataset.prof; if(w==='make'&&!window.confirm('채널 프로필 문구를 만들까요? 이미 있으면 새로 씁니다. 작성 비용이 조금 듭니다.')) return; b.dataset.job='프로필 문구'; call({action:'admin_profile',store:b.dataset.store,what:w},b); };});
     [].forEach.call(document.querySelectorAll('[data-pedit]'),function(b){b.onclick=function(){ editP=b.dataset.pedit||null; render(); };});
     [].forEach.call(document.querySelectorAll('[data-psave]'),function(b){b.onclick=function(){ var k=b.dataset.psave.split('|'), v=$('pT').value; editP=null; call({action:'admin_profile',store:k[0],what:'edit',key:k[1],value:v},b); };});
+    [].forEach.call(document.querySelectorAll('[data-wipe]'),function(b){b.onclick=function(){ var c=b.dataset.wipe, nP=D.plans.filter(function(p){return p.store===c;}).length, nW=D.works.filter(function(w){return w.store===c;}).length, nS=(D.shorts||[]).filter(function(x){return x.store===c;}).length;
+      if(!window.confirm('로컬피드 기록을 지우고 처음부터 다시 시작할까요?\n\n지워지는 것: 기획 '+nP+'건, 완성본 '+nW+'건(확정·예약된 것 포함), 쇼츠 '+nS+'건\n남는 것: 발행 기록, 이미 올라간 게시물, 출연자, 레퍼런스\n원가도 지금부터 다시 셉니다.\n\n지운 기록은 되돌릴 수 없어요.')) return; call({action:'admin_shorts',what:'reset_store',store:c},b); };});
     [].forEach.call(document.querySelectorAll('[data-shid]'),function(d){d.addEventListener('toggle',function(){ SHOPEN[d.dataset.shid]=d.open; });});
     [].forEach.call(document.querySelectorAll('[data-shprep]'),function(d){d.addEventListener('toggle',function(){ SHOPEN['prep:'+d.dataset.shprep]=d.open; });});
     [].forEach.call(document.querySelectorAll('[data-stab]'),function(b){b.onclick=function(){STAB=b.dataset.stab;render();};});
