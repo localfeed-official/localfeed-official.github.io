@@ -17,8 +17,8 @@
 </div>
 <script src="config.js"></script>
 <link rel="stylesheet" href="fonts/fonts.css">
-<script src="cards.js?v=1129g"></script>
-<script src="skins.js?v=1129g"></script>
+<script src="cards.js?v=1129h"></script>
+<script src="skins.js?v=1129h"></script>
 <script>
 (function(){
   var q=new URLSearchParams(location.search), LS=window.localStorage;
@@ -277,7 +277,7 @@
   var LOGOS=null;
   function fillPreviews(){ if(!window.lfCards) return; [].forEach.call(document.querySelectorAll('[data-pv]'),function(el){ var key=el.dataset.pv, kind=el.dataset.kind, arg=el.dataset.arg; if(el.dataset.busy) return; el.dataset.busy='1';
       var o={name:S.store.name,color:S.store.color||'',kicker:S.store.industry||'',credit:false,design:S.store.design||(lfCards.guessDesign?lfCards.guessDesign(S.store.industry):'')}, job;
-      if(kind==='tt'){ var c=(S.works||[]).filter(function(x){return x.id===arg})[0]; job=Promise.resolve(c?lfCards.ttFrames(c.text['틱톡 제목·설명'],o):[]).then(function(L){ return L.map(function(cv){return small(cv,230);}); }); }
+      if(kind==='tt'){ var c=(S.works||[]).filter(function(x){return x.id===arg})[0]; job=(c&&lfCards.ready?lfCards.ready(c.text['틱톡 제목·설명']+(o.name||'')+(o.kicker||'')):Promise.resolve()).then(function(){ return c?lfCards.ttFrames(c.text['틱톡 제목·설명'],o):[]; }).then(function(L){ return L.map(function(cv){return small(cv,230);}); }); }
       else { var p=(S.plans||[]).filter(function(x){return String(x.row)===arg})[0]; job=(LOGOS?Promise.resolve(LOGOS):lfCards.logos('icons/').then(function(L){ LOGOS=L; return L; })).then(function(L){ o.logos=L; return p?lfCards.render(p.pages,o):[]; }).then(function(L){ return L.map(function(cv){return small(cv,190);}); }); }
       job.then(function(U){ if(!U.length){ el.innerHTML=''; return; } PV[key]=U; el.innerHTML=U.map(function(u){return '<img src="'+u+'" alt="" style="height:'+(kind==='tt'?230:190)+'px">';}).join(''); }).catch(function(){ el.innerHTML=''; }); }); }
   function worksCard(){

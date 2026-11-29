@@ -25,8 +25,8 @@
 </div>
 <script src="config.js"></script>
 <link rel="stylesheet" href="fonts/fonts.css">
-<script src="cards.js?v=1129g"></script>
-<script src="skins.js?v=1129g"></script>
+<script src="cards.js?v=1129h"></script>
+<script src="skins.js?v=1129h"></script>
 <script>
 (function(){
   var K=null;
@@ -61,7 +61,7 @@
   var OPT={}, TTERR='', REPOST='', TTPV={};
   // 틱톡 장면 미리보기: 작은 그림으로 바꿔서 기억해 둔다
   function fillTT(){ [].forEach.call(document.querySelectorAll('[data-ttpv]'),function(el){ if(el.dataset.busy) return; el.dataset.busy='1'; var c=D.works.filter(function(x){return x.id===el.dataset.ttpv})[0]; if(!c) return; var st=D.stores.filter(function(x){return x.code===c.store})[0]||{}, t=c.text['틱톡 제목·설명']||'';
-      try{ var U=lfCards.ttFrames(t,{name:st.name||'',color:st.color||''}).map(function(cv){ var s=document.createElement('canvas'); s.height=480; s.width=270; s.getContext('2d').drawImage(cv,0,0,270,480); return s.toDataURL('image/jpeg',0.82); }); TTPV[c.id+'|'+t.length]=U; el.innerHTML=U.map(function(u){return '<img src="'+u+'" alt="" style="height:240px">';}).join(''); }catch(e){} }); }
+      (lfCards.ready?lfCards.ready(t+(st.name||'')+(st.industry||'')):Promise.resolve()).then(function(){ try{ var U=lfCards.ttFrames(t,{name:st.name||'',color:st.color||'',kicker:st.industry||'',design:st.design||(lfCards.guessDesign?lfCards.guessDesign(st.industry):'')}).map(function(cv){ var s=document.createElement('canvas'); s.height=480; s.width=270; s.getContext('2d').drawImage(cv,0,0,270,480); return s.toDataURL('image/jpeg',0.82); }); TTPV[c.id+'|'+t.length]=U; el.innerHTML=U.map(function(u){return '<img src="'+u+'" alt="" style="height:240px">';}).join(''); }catch(e){} }); }); }
   // 그림·영상 만들기. only 를 주면 그 부분만 다시 만든다: {cards:인스타·스레드 카드, blog:블로그 그림, dg:당근 배너, tt:틱톡 영상}
   function makeCards(ids,only){ if(!ids.length||BUSY.cards) return; BUSY.cards=true; var all=!only; only=only||{cards:1,blog:1,dg:1,tt:1}; var i=0, last=null, J=job('그리기 시작');
     function b64(cv){ return cv.toDataURL('image/jpeg',0.9).split(',')[1]; }
@@ -80,7 +80,9 @@
         return get(src).then(function(c1){ return get(src2).then(function(c2){ return get(src3).then(function(c3){ return get(src4).then(function(c4){ return {cover:c1,last:c2,pics:[c1,c3,c4,c2].filter(Boolean)}; }); }); }); });
       }).catch(function(){ return {}; }).then(function(pic){ return (lfCards.logos?lfCards.logos('icons/'):Promise.resolve(null)).then(function(LG){ pic.logos=LG; return pic; }); }).then(function(pic){
         OPT={credit:!(st.plan&&st.plan.status==='유료')||/로컬피드/.test(st.name||''),logos:pic.logos,name:st.name||'',color:st.color||'',insta:st.insta||st.igName||'',kicker:st.industry||'',cover:pic.cover||null,last:pic.last||null,pics:pic.pics||[],design:st.design||(lfCards.guessDesign?lfCards.guessDesign(st.industry):'')};
-        try{ TL=lfCards.ttFrames?lfCards.ttFrames(c.text['틱톡 제목·설명'],{name:st.name||'',color:st.color||'',cover:OPT.cover||null}):[]; }catch(e){ TL=[]; }
+        return lfCards.ready?lfCards.ready(JSON.stringify(c.text||{})+JSON.stringify(c.pages||[])+(c.title||'')+(st.name||'')+(st.industry||'')+(st.dong||'')):null;
+      }).then(function(){
+        try{ TL=lfCards.ttFrames?lfCards.ttFrames(c.text['틱톡 제목·설명'],{name:st.name||'',color:st.color||'',kicker:st.industry||'',cover:OPT.cover||null,pics:OPT.pics,design:OPT.design}):[]; }catch(e){ TL=[]; }
         // 카드는 인스타·스레드용으로 다시 만들 때, 또는 틱톡 대본이 없어 카드로 영상을 만들 때만 그린다
         var need=only.cards||(only.tt&&ttOn&&!TL.length);
         return need?(J.set('카드 그리는 중'+tag), lfCards.render(c.pages,OPT)):null;
@@ -89,7 +91,7 @@
       }).then(function(){ if(!only.blog) return; var B=[]; try{ OPT.title=c.title; OPT.blogText=c.text['블로그 글']||''; B=lfCards.blog?lfCards.blog(c.pages,OPT):[]; }catch(e){ B=[]; } if(!B.length) return; bu=[]; var bn=0;
         return (function upb(){ if(bn>=B.length) return; J.set('블로그 그림 올리는 중'+tag+' · '+(bn+1)+'/'+B.length+'장'); return _api({action:'admin_card',k:K,id:c.id,n:'b'+bn,data:b64(B[bn])}).then(function(r){ if(!r.ok) throw new Error(r.error); bu.push(r.url); bn++; return upb(); }); })();
       }).then(function(){ if(!only.dg||!c.text['당근 글']||!lfCards.daangn) return; var P=lfCards.daangn(c.text['당근 글'],c.title), cvd; J.set('당근 배너 올리는 중'+tag);
-        try{ cvd=lfCards.daangnBanner(P,{name:st.name||'',color:st.color||'',kicker:st.industry||'',dong:st.online?'':(st.dong||''),cover:OPT.cover||null}); }catch(e){ return; }
+        try{ cvd=lfCards.daangnBanner(P,{name:st.name||'',color:st.color||'',kicker:st.industry||'',dong:st.online?'':(st.dong||''),cover:OPT.cover||null,pics:OPT.pics,design:OPT.design}); }catch(e){ return; }
         return _api({action:'admin_card',k:K,id:c.id,n:'d0',data:b64(cvd)}).then(function(r){ if(r.ok) dgu=r.url; },function(){});
       }).then(function(){ if(!only.tt||!ttOn) return; var src=TL.length?TL:L; if(!src||!src.length) return; J.set('틱톡용 영상 만드는 중'+tag);   // 틱톡 글에 장면 대본이 있으면 틱톡 전용 영상으로, 없으면 카드로
         return lfCards.video(src,{color:st.color||''}).then(function(bl){ return new Promise(function(ok,no){ var fr=new FileReader(); fr.onload=function(){ ok(String(fr.result).split(',')[1]); }; fr.onerror=no; fr.readAsDataURL(bl); }); })
