@@ -5,3 +5,6 @@ Disallow: /my.html
 Disallow: /review.html
 Disallow: /callback.html
 Disallow: /meta-callback.html
+Disallow: /home-new.html
+
+Sitemap: https://localfeed.co.kr/sitemap.xml
