@@ -113,7 +113,7 @@ h2{font-size:clamp(30px,4vw,48px);line-height:1.22;letter-spacing:-.045em;font-w
 .how .sub{color:#C9D6FF}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .step{border-radius:24px;padding:22px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;gap:14px}
-.step .pic{width:100%;height:150px;object-fit:cover;object-position:top;border-radius:16px}
+.step .pic{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:16px;background:rgba(255,255,255,.08)}
 .step .n{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;color:#C9D6FF}
 .step .n i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--sun);color:#1B1B00;display:inline-flex;align-items:center;justify-content:center;font-weight:900}
 .step .you{background:#fff;color:var(--ink);border-radius:16px;padding:14px}
@@ -172,6 +172,20 @@ h2{font-size:clamp(30px,4vw,48px);line-height:1.22;letter-spacing:-.045em;font-w
 .notice b{color:#fff}
 @media (max-width:860px){.offer .wrap{grid-template-columns:1fr;gap:28px}}
 
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+.plan{position:relative;background:var(--fog);border-radius:28px;padding:28px 26px}
+.plan h3{margin:0 0 6px;font-size:20px;letter-spacing:-.02em}
+.plan .won{margin:0 0 18px;font-size:22px;font-weight:800}
+.plan .won b{font-size:64px;letter-spacing:-.05em;line-height:1;font-weight:900}
+.plan .won small{font-size:14px;color:var(--muted);font-weight:600;margin-left:8px}
+.plan ul{list-style:none;margin:0;padding:0}
+.plan li{padding:11px 0;border-top:1px solid rgba(25,31,40,.1);font-size:16px}
+.plan.top{background:var(--blue);color:#fff;box-shadow:0 30px 60px -30px rgba(43,100,245,.8)}
+.plan.top .won small{color:#DCE6FF}
+.plan.top li{border-color:rgba(255,255,255,.22)}
+.plan .badge{position:absolute;right:20px;top:-14px;background:var(--sun);color:#1B1B00;font-weight:900;font-size:14px;border-radius:999px;padding:7px 14px}
+.plan .early{margin:16px 0 0;background:var(--sun);color:#1B1B00;border-radius:14px;padding:12px 14px;font-weight:900;font-size:15px;text-align:center}
+@media (max-width:860px){.plans{grid-template-columns:1fr}}
 .faq details{border-bottom:1px solid var(--line)}
 .faq details:first-of-type{border-top:2px solid var(--ink)}
 .faq summary{list-style:none;cursor:pointer;padding:22px 40px 22px 0;font-size:19px;font-weight:800;letter-spacing:-.02em;position:relative}
@@ -195,7 +209,7 @@ footer a{color:var(--ink2)}
 <body>
 <header class="top" id="top"><div class="wrap">
   <a class="brand" href="index.html"><img src="icons/logo.svg" alt="">로컬피드</a>
-  <nav class="nav" aria-label="주요 메뉴"><a class="hide" href="#cases">쇼츠 예시</a><a class="hide" href="#samples">채널별 예시</a><a class="hide" href="#how">진행 방식</a><a class="hide" href="#free">무료 체험</a><a href="my.html">로그인</a><a class="go" href="start.html">무료로 시작</a></nav>
+  <nav class="nav" aria-label="주요 메뉴"><a class="hide" href="#cases">쇼츠 예시</a><a class="hide" href="#samples">채널별 예시</a><a class="hide" href="#how">진행 방식</a><a class="hide" href="#price">요금</a><a href="my.html">로그인</a><a class="go" href="start.html">무료로 시작</a></nav>
 </div></header>
 
 <main>
@@ -257,10 +271,10 @@ footer a{color:var(--ink2)}
   <h2>대표님이 하실 일은 이것뿐이에요</h2>
   <p class="sub">처음 한 번 가게를 알려 주시면, 그다음부터는 매주 확인만 하시면 돼요.</p>
   <div class="steps">
-    <div class="step"><img class="pic" src="https://d8j0ntlcm91z4.cloudfront.net/user_3HMG7NwHVDNp5QwWEFS4eKzc3Dg/hf_20261129_100544_b83c0dde-794e-487b-bb41-d1ec6acada58.png" alt="" loading="lazy"><div class="n"><i>1</i>처음 한 번</div><div class="you"><small>대표님</small><b>가게 알려 주기</b><span>소개, 사진, 채널 연결. 20분쯤</span></div><div class="we"><small>로컬피드</small><p>같은 업종에서 반응 좋은 글을 조사해요.</p></div></div>
-    <div class="step"><img class="pic" src="img/nail-c1.jpg" alt="" loading="lazy"><div class="n"><i>2</i>매주 시작할 때</div><div class="you"><small>대표님</small><b>기획에 좋아요</b><span>아니면 고쳐 주세요. 5분</span></div><div class="we"><small>로컬피드</small><p>채널마다 따로 기획해서 보내 드려요.</p></div></div>
-    <div class="step"><img class="pic" src="img/nail-dg.jpg" alt="" loading="lazy"><div class="n"><i>3</i>올리기 전에</div><div class="you"><small>대표님</small><b>완성본에 좋아요</b><span>올라갈 모습 그대로 확인</span></div><div class="we"><small>로컬피드</small><p>카드뉴스, 글, 영상을 만들어요.</p></div></div>
-    <div class="step"><img class="pic" src="img/nail-t1.jpg" alt="" loading="lazy"><div class="n"><i>4</i>정해진 날</div><div class="you"><small>대표님</small><b>하실 일 없어요</b><span>올라가면 알려 드려요</span></div><div class="we"><small>로컬피드</small><p>대표님 계정에 그날 올려요.</p></div></div>
+    <div class="step"><img class="pic" src="https://d8j0ntlcm91z4.cloudfront.net/user_3HMG7NwHVDNp5QwWEFS4eKzc3Dg/hf_20261129_101417_c2bce5da-8034-4289-b5be-9750ed90f099.png" alt="" loading="lazy"><div class="n"><i>1</i>처음 한 번</div><div class="you"><small>대표님</small><b>가게 알려 주기</b><span>소개, 사진, 채널 연결. 20분쯤</span></div><div class="we"><small>로컬피드</small><p>같은 업종에서 반응 좋은 글을 조사해요.</p></div></div>
+    <div class="step"><img class="pic" src="https://d8j0ntlcm91z4.cloudfront.net/user_3HMG7NwHVDNp5QwWEFS4eKzc3Dg/hf_20261129_101418_fc6de9ec-9806-46b7-a134-3f7655d1834a.png" alt="" loading="lazy"><div class="n"><i>2</i>매주 시작할 때</div><div class="you"><small>대표님</small><b>기획에 좋아요</b><span>아니면 고쳐 주세요. 5분</span></div><div class="we"><small>로컬피드</small><p>채널마다 따로 기획해서 보내 드려요.</p></div></div>
+    <div class="step"><img class="pic" src="https://d8j0ntlcm91z4.cloudfront.net/user_3HMG7NwHVDNp5QwWEFS4eKzc3Dg/hf_20261129_100543_dbf430be-a666-4a82-bb76-cfb8f4489283.png" alt="" loading="lazy"><div class="n"><i>3</i>올리기 전에</div><div class="you"><small>대표님</small><b>완성본에 좋아요</b><span>올라갈 모습 그대로 확인</span></div><div class="we"><small>로컬피드</small><p>카드뉴스, 글, 영상을 만들어요.</p></div></div>
+    <div class="step"><img class="pic" src="https://d8j0ntlcm91z4.cloudfront.net/user_3HMG7NwHVDNp5QwWEFS4eKzc3Dg/hf_20261129_101417_7976b464-deb8-4195-acfd-1c7d7871f2bd.png" alt="" loading="lazy"><div class="n"><i>4</i>정해진 날</div><div class="you"><small>대표님</small><b>하실 일 없어요</b><span>올라가면 알려 드려요</span></div><div class="we"><small>로컬피드</small><p>대표님 계정에 그날 올려요.</p></div></div>
   </div>
   <div class="okcard" id="okc"><img src="img/nail-c1.jpg" alt=""><div><small>대표님 화면에 이렇게 와요</small><b>거스러미, 뜯으면 더 번져요</b><small id="okm">화요일에 올라갈 기획이에요</small></div><div class="pick"><button class="ok" type="button" id="like">좋아요</button><button class="no" type="button" id="fix">고쳐 주세요</button></div></div>
 </div></section>
@@ -269,13 +283,24 @@ footer a{color:var(--ink2)}
   <div>
     <p class="big3">3주</p>
     <h2>무료로 써 보세요</h2>
-    <p class="sub">3주 뒤 계속 쓰실 때만 월 결제로 넘어가요. 그 전에 요금을 먼저 알려 드리고, 결제 정보는 받지 않아요.</p>
+    <p class="sub">3주 뒤 계속 쓰실 때만 월 결제로 넘어가요. 체험하는 동안 결제 정보는 받지 않아요.</p>
     <a class="btn sun" href="start.html">무료 체험 신청하기</a>
   </div>
   <div>
     <ul><li>카드뉴스<span>주 5회</span></li><li>채널별 글<span>주 5회</span></li><li>대표님 얼굴 쇼츠<span>주 1편</span></li><li>받는 가게 수<span>선착순 5곳</span></li></ul>
     <p class="notice"><b>미리 알려 드려요.</b> 무료 체험 동안에는 카드뉴스 맨 끝에 로컬피드가 만들었다는 표시 한 장이 붙어서 함께 올라가요. 유료로 쓰시면 이 장은 빠져요.</p>
   </div>
+</div></section>
+
+<section id="price"><div class="wrap">
+  <h2>요금은 이렇게 돼요</h2>
+  <p class="sub">3주 무료 체험이 끝난 뒤, 계속 쓰실 때만 내요. 약정은 없고 달마다 결제해요.</p>
+  <div class="plans">
+    <div class="plan"><h3>기본</h3><p class="won"><b>29</b>만 원<small>한 달</small></p><ul><li>카드뉴스 주 5회</li><li>다섯 채널 글 주 5회</li><li>채널 프로필 문구와 이미지</li></ul></div>
+    <div class="plan top"><span class="badge">가장 많이 권해요</span><h3>쇼츠</h3><p class="won"><b>39</b>만 원<small>한 달</small></p><ul><li>기본에 든 것 전부</li><li>촬영 없는 대표님 쇼츠 주 1편</li><li>릴스와 틱톡에 올려요</li></ul><p class="early">무료 체험 5곳은 첫 3개월 29만 원</p></div>
+    <div class="plan"><h3>쇼츠 플러스</h3><p class="won"><b>59</b>만 원<small>한 달</small></p><ul><li>기본에 든 것 전부</li><li>촬영 없는 대표님 쇼츠 주 3편</li><li>릴스와 틱톡에 올려요</li></ul></div>
+  </div>
+  <p class="note">요금은 바뀔 수 있고, 바뀌면 결제 전에 먼저 알려 드려요.</p>
 </div></section>
 
 <section class="faq"><div class="wrap">
