@@ -137,7 +137,8 @@
   // 말을 화면 자막 조각으로 나눈다: 한 조각 12자 안팎, 낱말 중간에서 자르지 않는다(참고 영상처럼 말하는 그대로 짧게 끊어 띄운다)
   function sayChunks(say){ var out=[]; String(say||'').replace(/<[^>]*>/g,'').split(/(?<=[,.!?…~])\s+/).forEach(function(ph){ var cur='';
       ph.split(/\s+/).filter(Boolean).forEach(function(w){ var nx=cur?cur+' '+w:w; if(cur&&nx.replace(/\s/g,'').length>9){ out.push(cur); cur=w; } else cur=nx; }); if(cur) out.push(cur); });
-    return out.map(function(t){ return t.replace(/[,.…]+$/,'').trim(); }).filter(Boolean); }
+    out=out.map(function(t){ return t.replace(/[,.…]+$/,'').trim(); }).filter(Boolean); for(var i=0;i<out.length-1;i++) if(out[i].replace(/\s/g,'').length<4){ out[i]=out[i]+' '+out[i+1]; out.splice(i+1,1); i--; }   // 너무 짧은 조각(예: "사장님")은 다음 조각과 붙인다
+    return out; }
   // 실제 소리에서 말하는 구간을 찾아, 글자 수만큼 그 구간에 자막 조각을 나눠 놓는다. 대본 시간 대신 실제로 말한 때에 맞춘다
   function alignSpeech(script,ab,dur){ var S=shScenes(script), ch=[]; S.forEach(function(x,n){ sayChunks(x.say).forEach(function(t,k){ ch.push({t:t,n:n,k:k,w:Math.max(1,t.replace(/\s/g,'').length)}); }); });
     if(!ch.length||!ab) return null;
@@ -147,7 +148,7 @@
     for(f=0;f<nf;f++) on[f]=R[f]>thr?1:0; for(f=0;f<nf;f++) if(!on[f]){ var g=f; while(g<nf&&!on[g]) g++; if(g-f<8&&f>0&&g<nf) for(var q=f;q<g;q++) on[q]=1; f=g; }   // 0.16초보다 짧게 끊긴 곳은 말이 이어지는 것으로 본다
     var vt=[]; for(f=0;f<nf;f++) if(on[f]) vt.push(f*0.02); if(vt.length<10) return null;
     var W=0; ch.forEach(function(c){ W+=c.w; }); var acc=0, at=function(x){ return vt[Math.min(vt.length-1,Math.max(0,Math.round(x*(vt.length-1))))]; };
-    ch.forEach(function(c){ c.a=at(acc/W); acc+=c.w; c.b=at(acc/W)+0.02; }); ch[0].a=Math.max(0,ch[0].a-0.08);
+    ch.forEach(function(c){ c.a=at(acc/W); acc+=c.w; c.b=at(acc/W)+0.02; }); ch[0].a=0;   // 첫 자막은 영상이 시작하자마자 보인다(첫 1초에 넘기지 않게)
     for(var j=0;j<ch.length;j++) ch[j].b=j+1<ch.length?ch[j+1].a:Math.min(dur,ch[j].b+0.6);
     var sc=S.map(function(x,n){ var f0=ch.filter(function(c){return c.n===n;}); return {a:f0.length?f0[0].a:null,cap:'',hi:x.hi,chips:x.chips}; });
     for(n=0;n<sc.length;n++) if(sc[n].a==null) sc[n].a=n?sc[n-1].a:0; sc[0].a=0; for(n=0;n<sc.length;n++) sc[n].b=n+1<sc.length?sc[n+1].a:dur;
@@ -288,12 +289,14 @@
     else { var t=o.shot||'', hit=[]; CHIPC.forEach(function(c){ var i=t.indexOf(c[0]); if(i>=0&&!hit.some(function(h){ return h.i===i||h.c===c[1]; })) hit.push({i:i,t:c[0],c:c[1]}); }); if(hit.length>=3) L=hit.sort(function(a,b){return a.i-b.i;}).map(function(h){return h.t;}).slice(0,6); }
     return L.map(function(t){ return {t:t,c:chColor(t)}; }); }
   // 칩을 화면 가운데 위쪽에 세로로 쌓는다. p(0~1)는 장면 안에서 흐른 정도: 하나씩 차례로 나타난다. p 가 없으면 전부 보인다
-  function chipsDraw(ctx,W,H,chips,p,top){ if(!chips||!chips.length) return;   // top: 출연자가 보이는 장면에서는 얼굴을 가리지 않게 화면 맨 위쪽에 작게 둔다
-    var n=chips.length, z=Math.round(W*(top?0.058:n>4?0.07:0.08)); ctx.save(); ctx.font='800 '+z+'px '+F; var mw=0; chips.forEach(function(c){ mw=Math.max(mw,ctx.measureText(c.t).width+z*1.5); }); ctx.restore(); if(mw>W*0.88) z=Math.max(Math.round(W*0.04),Math.floor(z*W*0.88/mw));   // 긴 글자는 화면 폭에 맞게 줄인다
-    var ph=Math.round(z*1.75), gap=Math.round(z*0.42), total=n*ph+(n-1)*gap, y0=top?H*0.075:H*0.36-total/2;
+  function chipsDraw(ctx,W,H,chips,p,top){ if(!chips||!chips.length) return;   // top: 출연자가 보이는 장면에서는 얼굴을 가리지 않게 자막 바로 위에 가로로 작게 늘어놓는다
+    var n=chips.length, z=Math.round(W*(top?0.05:n>4?0.07:0.08)); ctx.save(); ctx.font='800 '+z+'px '+F; var mw=0; chips.forEach(function(c){ mw=Math.max(mw,ctx.measureText(c.t).width+z*1.5); }); ctx.restore(); if(mw>W*0.88) z=Math.max(Math.round(W*0.04),Math.floor(z*W*0.88/mw));   // 긴 글자는 화면 폭에 맞게 줄인다
+    var ph=Math.round(z*1.75), gap=Math.round(z*0.42), total=n*ph+(n-1)*gap, y0=H*0.36-total/2, POS=null;
     ctx.save(); ctx.font='800 '+z+'px '+F; ctx.textAlign='center'; ctx.textBaseline='middle';
-    chips.forEach(function(c,i){ var k=p==null?1:Math.max(0,Math.min(1,(p-(i*0.7/n))/0.06)); if(k<=0) return; var w=ctx.measureText(c.t).width+z*1.5, sc=0.82+0.18*k, cy=y0+i*(ph+gap)+ph/2, dark=c.c==='#FEE500';
-      ctx.save(); ctx.globalAlpha=k; ctx.translate(W/2,cy); ctx.scale(sc,sc); ctx.shadowColor='rgba(0,0,0,.35)'; ctx.shadowBlur=z*0.3; ctx.shadowOffsetY=z*0.08; ctx.fillStyle=c.c||'rgba(255,255,255,.96)'; rr(ctx,-w/2,-ph/2,w,ph,ph/2); ctx.fill(); ctx.shadowColor='transparent';
+    if(top){ var rows=[[]], rw=[0], mx=W*0.92, g2=Math.round(z*0.35); chips.forEach(function(c,i){ var w=ctx.measureText(c.t).width+z*1.5, r=rows.length-1; if(rows[r].length&&rw[r]+g2+w>mx){ rows.push([]); rw.push(0); r++; } rw[r]+=(rows[r].length?g2:0)+w; rows[r].push({i:i,w:w}); });
+      POS=[]; var yb=H*0.695-ph/2; rows.forEach(function(row,r){ var y=yb-(rows.length-1-r)*(ph+gap), x=W/2-rw[r]/2; row.forEach(function(e){ POS[e.i]={x:x+e.w/2,y:y}; x+=e.w+g2; }); }); }
+    chips.forEach(function(c,i){ var k=p==null?1:Math.max(0,Math.min(1,(p-(i*0.7/n))/0.06)); if(k<=0) return; var w=ctx.measureText(c.t).width+z*1.5, sc=0.82+0.18*k, cy=POS?POS[i].y:y0+i*(ph+gap)+ph/2, cx=POS?POS[i].x:W/2, dark=c.c==='#FEE500';
+      ctx.save(); ctx.globalAlpha=k; ctx.translate(cx,cy); ctx.scale(sc,sc); ctx.shadowColor='rgba(0,0,0,.35)'; ctx.shadowBlur=z*0.3; ctx.shadowOffsetY=z*0.08; ctx.fillStyle=c.c||'rgba(255,255,255,.96)'; rr(ctx,-w/2,-ph/2,w,ph,ph/2); ctx.fill(); ctx.shadowColor='transparent';
       if(c.c==='#000000'||c.c==='#010101'){ ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=Math.max(2,z*0.05); rr(ctx,-w/2,-ph/2,w,ph,ph/2); ctx.stroke(); }
       if(c.c==='#010101'){ var d=Math.max(2,z*0.045); ctx.fillStyle='#25F4EE'; ctx.fillText(c.t,-d,z*0.04-d*0.5); ctx.fillStyle='#FE2C55'; ctx.fillText(c.t,d,z*0.04+d*0.5); }   // 틱톡: 검은 바탕에 청록·빨강이 살짝 어긋난 흰 글씨
       ctx.fillStyle=(!c.c||dark)?'#191F28':'#fff'; ctx.fillText(c.t,0,z*0.04); ctx.restore(); });
