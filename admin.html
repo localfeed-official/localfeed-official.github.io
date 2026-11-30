@@ -25,8 +25,8 @@
 </div>
 <script src="config.js"></script>
 <link rel="stylesheet" href="fonts/fonts.css">
-<script src="cards.js?v=1129i"></script>
-<script src="skins.js?v=1129i"></script>
+<script src="cards.js?v=1130"></script>
+<script src="skins.js?v=1130"></script>
 <script>
 (function(){
   var K=null;
@@ -82,7 +82,7 @@
         OPT={credit:!(st.plan&&st.plan.status==='유료')||/로컬피드/.test(st.name||''),logos:pic.logos,name:st.name||'',color:st.color||'',insta:st.insta||st.igName||'',kicker:st.industry||'',cover:pic.cover||null,last:pic.last||null,pics:pic.pics||[],design:st.design||(lfCards.guessDesign?lfCards.guessDesign(st.industry,st.name):'')};
         return lfCards.ready?lfCards.ready(JSON.stringify(c.text||{})+JSON.stringify(c.pages||[])+(c.title||'')+(st.name||'')+(st.industry||'')+(st.dong||'')):null;
       }).then(function(){
-        try{ TL=lfCards.ttFrames?lfCards.ttFrames(c.text['틱톡 제목·설명'],{name:st.name||'',color:st.color||'',kicker:st.industry||'',cover:OPT.cover||null,pics:OPT.pics,design:OPT.design}):[]; }catch(e){ TL=[]; }
+        try{ TL=lfCards.ttFrames?lfCards.ttFrames(c.text['틱톡 제목·설명'],{name:st.name||'',color:st.color||'',kicker:st.industry||'',cover:OPT.cover||null,pics:OPT.pics,design:OPT.design,credit:OPT.credit,logos:OPT.logos}):[]; }catch(e){ TL=[]; }
         // 카드는 인스타·스레드용으로 다시 만들 때, 또는 틱톡 대본이 없어 카드로 영상을 만들 때만 그린다
         var need=only.cards||(only.tt&&ttOn&&!TL.length);
         return need?(J.set('카드 그리는 중'+tag), lfCards.render(c.pages,OPT)):null;

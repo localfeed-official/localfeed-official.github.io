@@ -70,6 +70,18 @@
     ctx.fillStyle='#2B64F5'; ctx.font='700 44px '+F; ctx.fillText('localfeed.co.kr',W/2,y+590);
     ctx.fillStyle='#8B95A1'; ctx.font='500 32px '+F; ctx.fillText('이 카드뉴스는 로컬피드가 만들었어요',W/2,H-186);
     return cv; }
+  // 틱톡 끝 장면 1080×1920: 무료 체험·로컬피드 계정 영상 맨 끝에 붙는 로컬피드 표시.
+  function ttCredit(o){ var w=1080,h=1920, cv=document.createElement('canvas'); cv.width=w; cv.height=h; var ctx=cv.getContext('2d'); ctx.textBaseline='top'; ctx.textAlign='center';
+    var g=ctx.createLinearGradient(0,0,w*0.4,h); g.addColorStop(0,'#3A72FF'); g.addColorStop(0.55,'#2B64F5'); g.addColorStop(1,'#1437B8'); ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+    var lg=o.logos&&o.logos['logo.svg'], y=560, S=260;
+    ctx.save(); ctx.shadowColor='rgba(0,0,0,.25)'; ctx.shadowBlur=60; ctx.shadowOffsetY=20; ctx.fillStyle='#fff'; rr(ctx,(w-S)/2-6,y-6,S+12,S+12,74); ctx.fill(); ctx.restore();
+    if(lg){ ctx.drawImage(lg,(w-S)/2,y,S,S); } else { ctx.fillStyle='#2B64F5'; rr(ctx,(w-S)/2,y,S,S,68); ctx.fill(); }
+    ctx.fillStyle='#fff'; ctx.font='800 128px '+F; ctx.fillText('로컬피드',w/2,y+330);
+    ctx.font='700 56px '+F; ctx.fillText('매출로 이어지는 통합 SNS 관리',w/2,y+510);
+    ctx.fillStyle='rgba(255,255,255,.78)'; ctx.font='500 40px '+F; ctx.fillText('인스타 · 스레드 · 당근 · 틱톡 · 블로그',w/2,y+600);
+    ctx.fillStyle='#FFE14D'; rr(ctx,(w-560)/2,y+700,560,110,55); ctx.fill(); ctx.fillStyle='#0B1B5C'; ctx.font='800 50px '+F; ctx.fillText('localfeed.co.kr',w/2,y+728);
+    ctx.fillStyle='rgba(255,255,255,.7)'; ctx.font='500 36px '+F; ctx.fillText('이 영상은 로컬피드가 만들었어요',w/2,h-260);
+    return cv; }
   // 프로필 이미지 1080×1080. 채널들이 동그랗게 자르므로 중요한 것은 가운데 70% 안에 둔다.
   // o.logo(대표님이 준 로고 파일) → 흰 바탕에 로고 그대로 / o.photo → 매장 사진을 보정해 정사각형으로 / 둘 다 없으면 대표색 바탕에 가게 이름
   function profile(o){ var S=1080, cv=document.createElement('canvas'); cv.width=S; cv.height=S; var ctx=cv.getContext('2d'), col=o.color||'#2B64F5';
@@ -328,7 +340,7 @@
   window.lfCards={ parse:parse,
     caption:caption, capTimes:capTimes, sayChunks:sayChunks,
     shScenes:shScenes, capStyle:capStyle, shBoard:function(script,o){ var S=shScenes(script), st=capStyle(script); o=o||{}; o.style=st; return S.map(function(s,i){ return shDraw(s,i,S.length,o); }); },
-    ttScenes:ttScenes, ttFrames:function(text,o){ var S=ttScenes(text); if(S.length<3) return []; return S.map(function(s,i){ return ttDraw(s,i,S.length,o||{}); }); },
+    ttScenes:ttScenes, ttFrames:function(text,o){ var S=ttScenes(text); if(S.length<3) return []; var L=S.map(function(s,i){ return ttDraw(s,i,S.length,o||{}); }); if(o&&o.credit===true) L.push(ttCredit(o)); return L; }, ttCredit:ttCredit,
     daangn:dgParts, daangnBanner:dgBanner,
     video:video,
     // 블로그 글 안의 "[그림1: 큰 글 | 작은 글]" 줄이 있으면 그 줄대로 블로그 전용 그림을 만든다. 없으면 카드 가운데 장으로 대신한다.

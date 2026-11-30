@@ -271,7 +271,7 @@
     box(ctx,0,SZ-120,SZ,120,0,t.dark==='#F2A46B'?t.ink:t.dark); one(ctx,'당근에서 단골 맺고 소식 받기  →',SZ/2,SZ-120+38,40,'800',FF.g,'#fff','center'); return cv; }
   var baseTT=lfCards.ttFrames, baseDG=lfCards.daangnBanner;
   function picsOf(o){ var pics=(o.pics&&o.pics.length?o.pics:[o.cover,o.last]).filter(Boolean); return function(i){ return pics.length?(i===9?(o.last||pics[pics.length-1]):pics[i%pics.length]):null; }; }
-  lfCards.ttFrames=function(text,o){ o=o||{}; if(!o.design||!TH[o.design]) return baseTT(text,o); var Sc=lfCards.ttScenes(text); if(Sc.length<3) return []; var P=picsOf(o); return Sc.map(function(sc,i){ return ttSkin(o.design,sc,i,Sc.length,o,P); }); };
+  lfCards.ttFrames=function(text,o){ o=o||{}; if(!o.design||!TH[o.design]) return baseTT(text,o); var Sc=lfCards.ttScenes(text); if(Sc.length<3) return []; var P=picsOf(o); var L=Sc.map(function(sc,i){ return ttSkin(o.design,sc,i,Sc.length,o,P); }); if(o.credit===true&&lfCards.ttCredit) L.push(lfCards.ttCredit(o)); return L; };
   lfCards.daangnBanner=function(Pp,o){ o=o||{}; if(!o.design||!TH[o.design]) return baseDG(Pp,o); var B=Pp.banner||{big:Pp.title,em:'',chips:[]}; return dgSkin(o.design,B,o,picsOf(o)); };
   lfCards.ready=function(text){ return document.fonts&&document.fonts.load?Promise.all(FONTS.map(function(f){ return document.fonts.load(f,(String(text||'')+'가나다ABC0123456789 ·→!?/').slice(0,4000)); })).catch(function(){}):Promise.resolve(); };
   lfCards.designs=KEYS.map(function(k){ return {key:k,name:S[k].name}; });
