@@ -34,6 +34,8 @@
   if(location.search) history.replaceState(null,'',location.pathname);
   var $=function(id){return document.getElementById(id)}, D=null, tab='dash', cur=null;
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  window.addEventListener('error',function(e){ try{ say('화면 오류: '+(e.message||'알 수 없음')+' (Ctrl+Shift+R로 새로고침해 주세요)'); }catch(x){} });
+  window.addEventListener('unhandledrejection',function(e){ try{ var r=e.reason; say('처리 중 오류: '+((r&&r.message)||String(r))); }catch(x){} });
   function say(t,good){var m=$('msg'); m.textContent=t||''; m.className=t?('msg banner'+(good?' good':'')):'msg'; if(t){ try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);} }}
   function copy(t,btn){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){var o=btn.textContent;btn.textContent='복사됨';setTimeout(function(){btn.textContent=o},1200);}).catch(function(){window.prompt('길게 눌러 복사하세요',t);}); }
   function costBox(s){ var CC=D.cost||{}, C=(CC.stores||{})[s.code], fx=CC.fx||1450, own=ownStore(s.code), won=function(u){return Math.round(u*fx).toLocaleString()+'원';};
@@ -63,7 +65,7 @@
   function fillTT(){ [].forEach.call(document.querySelectorAll('[data-ttpv]'),function(el){ if(el.dataset.busy) return; el.dataset.busy='1'; var c=D.works.filter(function(x){return x.id===el.dataset.ttpv})[0]; if(!c) return; var st=D.stores.filter(function(x){return x.code===c.store})[0]||{}, t=c.text['틱톡 제목·설명']||'';
       (lfCards.ready?lfCards.ready(t+(st.name||'')+(st.industry||'')):Promise.resolve()).then(function(){ try{ var U=lfCards.ttFrames(t,{name:st.name||'',color:st.color||'',kicker:st.industry||'',design:st.design||(lfCards.guessDesign?lfCards.guessDesign(st.industry,st.name):'')}).map(function(cv){ var s=document.createElement('canvas'); s.height=480; s.width=270; s.getContext('2d').drawImage(cv,0,0,270,480); return s.toDataURL('image/jpeg',0.82); }); TTPV[c.id+'|'+t.length]=U; el.innerHTML=U.map(function(u){return '<img src="'+u+'" alt="" style="height:240px">';}).join(''); }catch(e){} }); }); }
   // 그림·영상 만들기. only 를 주면 그 부분만 다시 만든다: {cards:인스타·스레드 카드, blog:블로그 그림, dg:당근 배너, tt:틱톡 영상}
-  function makeCards(ids,only){ if(!ids.length||BUSY.cards) return; BUSY.cards=true; var all=!only; only=only||{cards:1,blog:1,dg:1,tt:1}; var i=0, last=null, J=job('그리기 시작');
+  function makeCards(ids,only){ if(!ids.length){ say('그릴 콘텐츠를 찾지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'); return; } if(BUSY.cards){ say('지금 다른 카드를 그리고 있어요. 왼쪽 아래 진행 표시가 끝나면 다시 눌러 주세요.'); return; } BUSY.cards=true; var all=!only; only=only||{cards:1,blog:1,dg:1,tt:1}; var i=0, last=null, J=job('그리기 시작');
     function b64(cv){ return cv.toDataURL('image/jpeg',0.9).split(',')[1]; }
     function done(msg){ BUSY.cards=false; J.end(); if(last) D=last; render(); if(msg) say(msg); else if(TTERR){ say('틱톡용 영상은 만들지 못했어요: '+TTERR); TTERR=''; } else if(!all) say('다시 만들었어요.',true); }
     (function next(){ if(i>=ids.length) return done();
@@ -467,7 +469,7 @@
         makeTexts(rows); };});
     [].forEach.call(document.querySelectorAll('[data-q]'),function(b){b.onclick=function(){ if(b.dataset.q==='cancel'&&!window.confirm('아직 시작하지 않은 작업을 취소할까요? 지금 처리 중인 한 건은 끝까지 갑니다.')) return; call({action:'admin_queue',what:b.dataset.q},b); };});
     [].forEach.call(document.querySelectorAll('[data-blog]'),function(b){b.onclick=function(){ b.dataset.job='블로그 글 쓰기'; call({action:'admin_make_blog',id:b.dataset.blog},b); };});
-    [].forEach.call(document.querySelectorAll('[data-cards]'),function(b){ if(BUSY.cards){ b.disabled=true; b.textContent='그리는 중…'; } b.onclick=function(){ var ids=b.dataset.cards.split(',').filter(Boolean); if(!ids.length) return; b.disabled=true; b.textContent='그리는 중…'; makeCards(ids); }; });
+    [].forEach.call(document.querySelectorAll('[data-cards]'),function(b){ if(BUSY.cards){ b.disabled=true; b.textContent='그리는 중…'; } b.onclick=function(){ var ids=b.dataset.cards.split(',').filter(Boolean); b.disabled=true; b.textContent='그리는 중…'; try{ makeCards(ids); }catch(e){ b.disabled=false; b.textContent='카드 만들기'; BUSY.cards=false; say('카드 만들기를 시작하지 못했어요: '+e.message); } }; });
     var tb=$('topbar'); tb.hidden=false; $('sf').innerHTML='<option value="">전체 매장 ('+D.stores.length+'곳)</option>'+D.stores.map(function(s){return '<option value="'+esc(s.code)+'"'+(FIL===s.code?' selected':'')+'>'+esc(s.name)+'</option>';}).join(''); $('sf').onchange=function(){FIL=this.value;render();}; $('tbnote').textContent=FIL?'이 매장 것만 보고 있어요':'';
     [].forEach.call(document.querySelectorAll('[data-grp]'),function(b){b.onclick=function(){OPENG[b.dataset.grp]=!OPENG[b.dataset.grp];render();};});
     [].forEach.call(document.querySelectorAll('input[data-sel]'),function(b){b.onchange=function(){SEL[b.dataset.sel]=b.checked;render();};});
