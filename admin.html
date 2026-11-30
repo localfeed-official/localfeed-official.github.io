@@ -25,7 +25,7 @@
 </div>
 <script src="config.js"></script>
 <link rel="stylesheet" href="fonts/fonts.css">
-<script src="cards.js?v=1130"></script>
+<script src="cards.js?v=1130b"></script>
 <script src="skins.js?v=1130"></script>
 <script>
 (function(){
@@ -77,9 +77,9 @@
       J.set('사진 받는 중'+tag);
       // 표지에 깔 사진: 이 콘텐츠의 소재 이미지가 먼저, 없으면 매장이 보낸 사진을 차례로 돌려 쓴다
       _api({action:'admin_art',k:K,id:c.id}).then(function(a){ if(!a.ok) return {};
-        var ord=Math.max(1,parseInt(c.order,10)||1), src=a.art[0]||(a.photos.length?a.photos[(ord-1)%a.photos.length]:''), src2=a.art[1]||(a.photos.length>1?a.photos[ord%a.photos.length]:''), src3=a.photos.length>2?a.photos[(ord+1)%a.photos.length]:'', src4=a.photos.length>3?a.photos[(ord+2)%a.photos.length]:'';
+        var ord=Math.max(1,parseInt(c.order,10)||1), ph=a.photos.map(function(x,j){ return a.photos[(ord-1+j)%a.photos.length]; }), all=a.art.concat(ph).filter(function(x,j,A){ return x&&A.indexOf(x)===j; }).slice(0,6);
         var get=function(s){ if(!s) return Promise.resolve(null); return _api({action:'admin_art_data',k:K,id:c.id,src:s}).then(function(r){ return r.ok?lfCards.load(r.mime,r.data):null; }).catch(function(){return null;}); };
-        return get(src).then(function(c1){ return get(src2).then(function(c2){ return get(src3).then(function(c3){ return get(src4).then(function(c4){ return {cover:c1,last:c2,pics:[c1,c3,c4,c2].filter(Boolean)}; }); }); }); });
+        var got=[]; return all.reduce(function(pr,x){ return pr.then(function(){ return get(x).then(function(im){ if(im) got.push(im); }); }); },Promise.resolve()).then(function(){ return {cover:got[0]||null,last:got.length>1?got[got.length-1]:null,pics:got}; });
       }).catch(function(){ return {}; }).then(function(pic){ return (lfCards.logos?lfCards.logos('icons/'):Promise.resolve(null)).then(function(LG){ pic.logos=LG; return pic; }); }).then(function(pic){
         OPT={credit:!(st.plan&&st.plan.status==='유료')||/로컬피드/.test(st.name||''),logos:pic.logos,name:st.name||'',color:st.color||'',insta:st.insta||st.igName||'',kicker:st.industry||'',cover:pic.cover||null,last:pic.last||null,pics:pic.pics||[],design:st.design||(lfCards.guessDesign?lfCards.guessDesign(st.industry,st.name):'')};
         return lfCards.ready?lfCards.ready(JSON.stringify(c.text||{})+JSON.stringify(c.pages||[])+(c.title||'')+(st.name||'')+(st.industry||'')+(st.dong||'')):null;
@@ -105,7 +105,8 @@
   function drawJobs(){ var el=$('jobs'), k=Object.keys(JOBS), n=qleft(); el.hidden=!k.length&&!n; el.innerHTML=k.map(function(i){return '<div><i></i>'+esc(JOBS[i])+'</div>';}).join('')+(n?'<div><i></i>서버에서 작업 중 · 남은 '+n+'건'+(D.jobs.now?' · 지금 '+esc(D.jobs.now):'')+' · 창을 닫아도 계속돼요</div>':''); }
   // 서버 줄에 작업이 남아 있으면 20초마다 조용히 새로 읽는다
   var QT=null, QWAS=0;
-  function qwatch(){ var n=qleft(); if(QWAS&&!n){ var f=(D.jobs.fail||[]).length; say(f?'맡긴 작업이 끝났어요. '+f+'건은 실패했어요. 대시보드에서 이유를 볼 수 있어요.':'맡긴 작업이 모두 끝났어요.',!f); } QWAS=n;
+  var PENDCARDS=null;
+  function qwatch(){ var n=qleft(); if(QWAS&&!n&&PENDCARDS){ var pc=PENDCARDS; PENDCARDS=null; setTimeout(function(){ makeCards(pc); },300); } if(QWAS&&!n){ var f=(D.jobs.fail||[]).length; say(f?'맡긴 작업이 끝났어요. '+f+'건은 실패했어요. 대시보드에서 이유를 볼 수 있어요.':'맡긴 작업이 모두 끝났어요.',!f); } QWAS=n;
     if(n&&!QT) QT=setInterval(function(){ if(!K||!qleft()){ clearInterval(QT); QT=null; return; } if(document.querySelector('textarea:focus,input:focus')) return;
       _api({action:'admin_state',k:K}).then(function(r){ if(r.ok){ D=norm(r); render(); } }); },20000); }
   var SHT=null, CAPV={}, BGMSEL={}, BGMVOL={}, BGMS=[['pop','배경음악: 신나는 팝'],['lofi','배경음악: 가벼운 하우스'],['guitar','배경음악: 기타·박수'],['','배경음악 없음']], BGMURL={pop:'https://d8j0ntlcm91z4.cloudfront.net/user_3HMG7NwHVDNp5QwWEFS4eKzc3Dg/hf_20261128_021027_796581a1-49e3-477f-b80b-1dcbf5badfe2.mp3',lofi:'https://d8j0ntlcm91z4.cloudfront.net/user_3HMG7NwHVDNp5QwWEFS4eKzc3Dg/hf_20261128_021027_d3117deb-b34a-411e-b875-9b98216d646d.mp3',guitar:'https://d8j0ntlcm91z4.cloudfront.net/user_3HMG7NwHVDNp5QwWEFS4eKzc3Dg/hf_20261128_021027_10c13e70-ab2b-4611-bac7-7022ec42070b.mp3'};
@@ -165,7 +166,7 @@
     var c=D.contents.filter(function(x){return x.store===s.code}).length; if(!c) return ['기획 만들 차례','warn'];
     return ['콘텐츠 '+c+'개','ok'];
   }
-  var SV='1129f', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
+  var SV='1130a', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
   var PK=[['인스타 이름',30,'인스타 → 프로필 편집 → 이름'],['인스타 소개',150,'인스타 → 프로필 편집 → 소개'],['스레드 소개',150,'스레드 → 프로필 편집 → 소개'],['틱톡 이름',30,'틱톡 → 프로필 편집 → 이름'],['틱톡 소개',80,'틱톡 → 프로필 편집 → 소개'],['당근 소개',200,'당근비즈니스 → 비즈프로필 → 소개'],['당근 단골 혜택',40,'당근비즈니스 → 비즈프로필 → 업체 정보 → 단골 혜택'],['블로그 소개',200,'네이버 블로그 → 관리 → 블로그 정보 → 소개글']];
   // 이번 주 일정: 날짜별로 어느 매장의 무엇이 올라가는지
   function refsHtml(s){ var R=REFS[s.code];
@@ -469,7 +470,7 @@
         makeTexts(rows); };});
     [].forEach.call(document.querySelectorAll('[data-q]'),function(b){b.onclick=function(){ if(b.dataset.q==='cancel'&&!window.confirm('아직 시작하지 않은 작업을 취소할까요? 지금 처리 중인 한 건은 끝까지 갑니다.')) return; call({action:'admin_queue',what:b.dataset.q},b); };});
     [].forEach.call(document.querySelectorAll('[data-blog]'),function(b){b.onclick=function(){ b.dataset.job='블로그 글 쓰기'; call({action:'admin_make_blog',id:b.dataset.blog},b); };});
-    [].forEach.call(document.querySelectorAll('[data-cards]'),function(b){ if(BUSY.cards){ b.disabled=true; b.textContent='그리는 중…'; } b.onclick=function(){ var ids=b.dataset.cards.split(',').filter(Boolean); b.disabled=true; b.textContent='그리는 중…'; try{ makeCards(ids); }catch(e){ b.disabled=false; b.textContent='카드 만들기'; BUSY.cards=false; say('카드 만들기를 시작하지 못했어요: '+e.message); } }; });
+    [].forEach.call(document.querySelectorAll('[data-cards]'),function(b){ if(BUSY.cards){ b.disabled=true; b.textContent='그리는 중…'; } b.onclick=function(){ var ids=b.dataset.cards.split(',').filter(Boolean); b.disabled=true; b.textContent='그리는 중…'; var lack=ids.map(function(id){ return D.works.filter(function(x){return x.id===id;})[0]; }).filter(function(c){ return c&&!/^쇼츠/.test(c.form||'')&&String(c.art||'').split(/[\s,]+/).filter(function(u){return /^https:/.test(u);}).length<3; }); if(lack.length&&!b.dataset.noart){ PENDCARDS=ids; return queue('art',lack.map(function(c){ return {store:c.store,value:c.id}; }),'카드에 넣을 그림 만들기').then(function(){ say('카드에 넣을 그림부터 만들고 있어요(한 건에 1분쯤). 다 되면 카드를 자동으로 그려요. 이 창은 열어 두세요.',true); }); } try{ makeCards(ids); }catch(e){ b.disabled=false; b.textContent='카드 만들기'; BUSY.cards=false; say('카드 만들기를 시작하지 못했어요: '+e.message); } }; });
     var tb=$('topbar'); tb.hidden=false; $('sf').innerHTML='<option value="">전체 매장 ('+D.stores.length+'곳)</option>'+D.stores.map(function(s){return '<option value="'+esc(s.code)+'"'+(FIL===s.code?' selected':'')+'>'+esc(s.name)+'</option>';}).join(''); $('sf').onchange=function(){FIL=this.value;render();}; $('tbnote').textContent=FIL?'이 매장 것만 보고 있어요':'';
     [].forEach.call(document.querySelectorAll('[data-grp]'),function(b){b.onclick=function(){OPENG[b.dataset.grp]=!OPENG[b.dataset.grp];render();};});
     [].forEach.call(document.querySelectorAll('input[data-sel]'),function(b){b.onchange=function(){SEL[b.dataset.sel]=b.checked;render();};});
