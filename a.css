@@ -308,3 +308,4 @@ body:has(>.phone){background:linear-gradient(160deg,#2B64F5,#1437B8 60%,#0B1B5C)
 .dpick img,.dpick .ph{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:9px;background:#fff}
 .dpick .ph{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--s)}
 .dpick b{display:block;font-size:12.5px;margin-top:6px}
+img[src*="daangn.png"],img[src*="naver-blog.png"]{object-fit:contain}
