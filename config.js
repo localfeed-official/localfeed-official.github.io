@@ -9,4 +9,4 @@ window.lfApi = function (body) {
 };
 
 // 카카오톡 채널 1:1 채팅 주소. 채널을 만들면 http://pf.kakao.com/_XXXX/chat 꼴의 주소를 넣는다. 비어 있으면 문의 버튼이 숨겨진다.
-window.LF_KAKAO = '';
+window.LF_KAKAO = 'https://pf.kakao.com/_tsbeX/chat';
