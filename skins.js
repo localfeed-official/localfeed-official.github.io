@@ -16,7 +16,8 @@
     var s=sizes[sizes.length-1]; ctx.font=wt+' '+s+'px '+fam; return {size:s,lines:wrap(ctx,text,maxW).slice(0,maxLines)}; }
   // 글 쓰기: 아랫줄 y 를 돌려준다. al = 'left' | 'center' | 'right'
   function T(ctx,text,x,y,maxW,maxLines,sizes,wt,fam,color,lh,al){ if(!text) return y; var f=fit(ctx,text,maxW,maxLines,sizes,wt,fam), h=Math.round(f.size*(lh||1.3));
-    ctx.fillStyle=color; ctx.textAlign=al||'left'; ctx.textBaseline='top'; f.lines.forEach(function(t,i){ ctx.fillText(t,x,y+i*h); }); ctx.textAlign='left'; return y+h*f.lines.length; }
+    var LN=f.lines.slice(0,maxLines); if(f.lines.length>maxLines) LN[maxLines-1]=LN[maxLines-1].replace(/.{0,1}$/,'…');
+    ctx.fillStyle=color; ctx.textAlign=al||'left'; ctx.textBaseline='top'; LN.forEach(function(t,i){ ctx.fillText(t,x,y+i*h); }); ctx.textAlign='left'; return y+h*LN.length; }
   function one(ctx,text,x,y,size,wt,fam,color,al,ls){ ctx.font=wt+' '+size+'px '+fam; ctx.fillStyle=color; ctx.textAlign=al||'left'; ctx.textBaseline='top'; if(ls&&'letterSpacing' in ctx) ctx.letterSpacing=ls+'px'; ctx.fillText(text,x,y); if('letterSpacing' in ctx) ctx.letterSpacing='0px'; ctx.textAlign='left'; return ctx.measureText(text).width; }
   function rr(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
   function arch(ctx,x,y,w,h){ var r=w/2; ctx.beginPath(); ctx.moveTo(x,y+h); ctx.lineTo(x,y+r); ctx.arc(x+r,y+r,r,Math.PI,0); ctx.lineTo(x+w,y+h); ctx.closePath(); }
@@ -31,7 +32,7 @@
   function chip(ctx,text,x,y,size,wt,fam,bg,fg,padX,padY,al){ ctx.font=wt+' '+size+'px '+fam; var w=ctx.measureText(text).width+padX*2, h=size+padY*2, xx=al==='right'?x-w:al==='center'?x-w/2:x; box(ctx,xx,y,w,h,h/2,bg); one(ctx,text,xx+padX,y+padY+1,size,wt,fam,fg); return w; }
   function paw(ctx,x,y,s,c){ ctx.fillStyle=c; ctx.beginPath(); ctx.ellipse(x,y+s*.25,s*.42,s*.34,0,0,7); ctx.fill(); [[-.42,-.2],[-.15,-.45],[.15,-.45],[.42,-.2]].forEach(function(p){ ctx.beginPath(); ctx.ellipse(x+p[0]*s,y+p[1]*s,s*.15,s*.19,0,0,7); ctx.fill(); }); }
   function star(ctx,x,y,r,c){ ctx.fillStyle=c; ctx.beginPath(); for(var i=0;i<8;i++){ var a=i*Math.PI/4-Math.PI/2, rr2=i%2?r*.38:r; ctx.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2); } ctx.closePath(); ctx.fill(); }
-  function split(t){ var p=String(t||'').split(/\s*\|\s*/); return {big:(p[0]||'').trim(),small:p.slice(1).join(' ').trim()}; }
+  function split(t){ var p=String(t||'').split(/\s*\|\s*/), it=p.length>2?p.slice(2).join(' ; ').split(/\s*;\s*/).map(function(x){return x.trim();}).filter(Boolean).slice(0,3):[]; return {big:(p[0]||'').trim(),small:(p[1]||'').trim(),items:it}; }
   function handle(o){ return o.insta?'@'+String(o.insta).replace(/^@/,''):''; }
 
   // ---------- 9가지 디자인 ----------
@@ -241,6 +242,12 @@
     mid:function(ctx,m,k,cnt,o,P){ var c=this.c(o); ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H); this.head(ctx,o,k+2,cnt+2,c);
       var y=170; ctx.font='800 28px '+FF.g; chip(ctx,'STEP '+(k+1)+(m.label?'  ·  '+m.label:''),M,y,28,'800',FF.g,c.soft,c.acc,22,11);
       y=tone(ctx,m.big,M,y+86,W-M*2,2,[84,76,68,60],'900',FF.g,'#191F28',c.acc,1.24)+40;
+      if(m.items&&m.items.length){ if(m.small){ y=T(ctx,m.small,M,y-14,W-M*2,2,[38,35,32],'600',FF.g,'#4E5968',1.45)+34; }
+        var n2=m.items.length, room=H-M-110-y, gap=20, rh=Math.min(n2>2?215:250,Math.floor((room-(n2-1)*gap)/n2)), tot=n2*rh+(n2-1)*gap, cw=W-M*2-400-24, px=M+cw+24;
+        m.items.forEach(function(it,j){ var yy=y+j*(rh+gap); box(ctx,M,yy,cw,rh,24,j===0?c.soft:'#F4F6F9'); box(ctx,M+26,yy+rh/2-32,64,64,32,j===0?c.acc:c.lite); one(ctx,String(j+1),M+58,yy+rh/2-21,34,'900',FF.g,'#fff','center');
+          var fi=fit(ctx,it,cw-136,2,[40,36,33,30],'700',FF.g), nl=Math.min(2,fi.lines.length); T(ctx,it,M+110,yy+rh/2-Math.round(nl*fi.size*1.3/2),cw-136,2,[40,36,33,30],'700',FF.g,'#191F28',1.3); });
+        pic(ctx,P(k+1),px,y,400,tot,function(){ rr(ctx,px,y,400,tot,28); },c.soft);
+        ctx.fillStyle='#E5E8EB'; ctx.fillRect(M,H-M-70,W-M*2,2); one(ctx,'넘겨보기 →',W-M,H-M-44,26,'700',FF.g,'#8B95A1','right'); return; }
       var ph=Math.min(560,H-y-300); box(ctx,M,y,W-M*2,ph,32,'#F2F4F6'); pic(ctx,P(k+1),M,y,W-M*2,ph,function(){ rr(ctx,M,y,W-M*2,ph,32); },c.soft);
       box(ctx,M+28,y+28,76,76,38,c.acc); one(ctx,(k<9?'0':'')+(k+1),M+66,y+46,34,'900',FF.g,'#fff','center'); y+=ph+30;
       if(m.small){ box(ctx,M,y,W-M*2,140,24,c.soft); box(ctx,M,y,10,140,5,c.acc); T(ctx,m.small,M+44,y+(m.small.length>28?30:50),W-M*2-80,2,[38,34,30],'600',FF.g,'#333D4B',1.4); }
@@ -283,7 +290,7 @@
       box(ctx,W/2-300,H-260,600,110,55,p[1]); one(ctx,handle(o)||'프로필 링크로 예약',W/2,H-260+34,38,'800',FF.g,'#fff','center'); } };
   var KEYS=['magazine','diary','editorial','glass','bold','round','chat','note','receipt','info','poster','pop'];
   // 업종으로 처음 디자인을 고른다(매장 설정에서 바꿀 수 있다)
-  function guess(ind,name){ if(/로컬피드|localfeed/i.test(String(name||''))) return 'basic'; ind=String(ind||''); return /미용|헤어|바버|머리/.test(ind)?'magazine':/네일|속눈썹|왁싱|뷰티/.test(ind)?'diary':/필라테스|요가|명상/.test(ind)?'editorial':/피부|에스테|스킨|마사지/.test(ind)?'glass':/PT|헬스|짐|크로스핏|운동|주짓수|복싱/.test(ind)?'bold':/애견|반려|펫|고양이|동물/.test(ind)?'round':/치과|병원|의원|약국|한의원|클리닉/.test(ind)?'chat':/학원|교습|피아노|음악|미술|공부|과외/.test(ind)?'note':/빵|베이커리|카페|디저트|떡|식당|음식|커피/.test(ind)?'receipt':/꽃|플라워|공방|키즈|문구|소품/.test(ind)?'pop':/사진|스튜디오|인테리어|여행|숙소|펜션/.test(ind)?'poster':'info'; }
+  function guess(ind,name){ if(/로컬피드|localfeed/i.test(String(name||''))) return 'info'; ind=String(ind||''); return /미용|헤어|바버|머리/.test(ind)?'magazine':/네일|속눈썹|왁싱|뷰티/.test(ind)?'diary':/필라테스|요가|명상/.test(ind)?'editorial':/피부|에스테|스킨|마사지/.test(ind)?'glass':/PT|헬스|짐|크로스핏|운동|주짓수|복싱/.test(ind)?'bold':/애견|반려|펫|고양이|동물/.test(ind)?'round':/치과|병원|의원|약국|한의원|클리닉/.test(ind)?'chat':/학원|교습|피아노|음악|미술|공부|과외/.test(ind)?'note':/빵|베이커리|카페|디저트|떡|식당|음식|커피/.test(ind)?'receipt':/꽃|플라워|공방|키즈|문구|소품/.test(ind)?'pop':/사진|스튜디오|인테리어|여행|숙소|펜션/.test(ind)?'poster':'info'; }
   function drawSkin(key,P,o){ var sk=S[key], pics=(o.pics&&o.pics.length?o.pics:[o.cover,o.last]).filter(Boolean), n=P.length, mids=P.slice(1,n>2?n-1:n), cnt=mids.length;
     var Pk=function(i){ return pics.length?(i===9?(o.last||pics[pics.length-1]):pics[i%pics.length]):null; };
     var make=function(fn){ var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var ctx=cv.getContext('2d'); ctx.textBaseline='top'; fn(ctx); return cv; };
