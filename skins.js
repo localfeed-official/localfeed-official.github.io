@@ -33,8 +33,8 @@
   function box(ctx,x,y,w,h,r,fill){ rr(ctx,x,y,w,h,r); ctx.fillStyle=fill; ctx.fill(); }
   // 사진 넣기: path 로 자른 칸에 꽉 차게. 사진이 없으면 색 칸에 빗금
   function pic(ctx,img,x,y,w,h,path,ph,fy){ ctx.save(); path(); ctx.clip();
-    if(img&&AT!=null){ var z=1.1-0.1*Math.min(1,AT/4200); ctx.translate(x+w/2,y+h/2); ctx.scale(z,z); ctx.translate(-(x+w/2),-(y+h/2)); }
-    if(img){ var s=Math.max(w/img.width,h/img.height), iw=img.width*s, ihh=img.height*s; ctx.filter='contrast(1.06) saturate(1.05) brightness(1.02)'; ctx.drawImage(img,x+(w-iw)/2,y+(h-ihh)*(fy==null?.5:fy),iw,ihh); ctx.filter='none'; }
+    if(img&&AT!=null){ var z=img.videoWidth?1.04-0.04*Math.min(1,AT/4200):1.1-0.1*Math.min(1,AT/4200); ctx.translate(x+w/2,y+h/2); ctx.scale(z,z); ctx.translate(-(x+w/2),-(y+h/2)); }
+    if(img){ var w0=img.videoWidth||img.naturalWidth||img.width, h0=img.videoHeight||img.naturalHeight||img.height, s=Math.max(w/w0,h/h0), iw=w0*s, ihh=h0*s; ctx.filter='contrast(1.06) saturate(1.05) brightness(1.02)'; ctx.drawImage(img,x+(w-iw)/2,y+(h-ihh)*(fy==null?.5:fy),iw,ihh); ctx.filter='none'; }
     else { ctx.fillStyle=ph||'#ddd'; ctx.fillRect(x,y,w,h); ctx.strokeStyle='rgba(255,255,255,.22)'; ctx.lineWidth=14; for(var k=-h;k<w;k+=48){ ctx.beginPath(); ctx.moveTo(x+k,y+h); ctx.lineTo(x+k+h,y); ctx.stroke(); } }
     ctx.restore(); }
   function shadow(ctx,on,b,yy,c){ if(on){ ctx.shadowColor=c||'rgba(40,20,10,.22)'; ctx.shadowBlur=b||30; ctx.shadowOffsetY=yy||12; } else { ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0; } }
