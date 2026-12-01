@@ -24,7 +24,7 @@
   var q=new URLSearchParams(location.search), LS=window.localStorage;
   function get(k){try{return LS.getItem(k)}catch(e){return null}}
   function set(k,v){try{LS.setItem(k,v)}catch(e){}}
-  var store=q.get('store')||get('lf_store'), key=q.get('key')||get('lf_key');
+  var store=q.get('store')||get('lf_store'), key=q.get('key')||get('lf_key'); var OKEY=key;
   if(q.get('store')&&q.get('key')){set('lf_store',store);set('lf_key',key);history.replaceState(null,'',location.pathname);}
   var app=document.getElementById('app'), h1=document.getElementById('h1'), sub=document.getElementById('sub');
   var mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent), dev=mobile?'m':'p', S=null, online=false, forced=null, rec=null;
@@ -259,6 +259,8 @@
       if(l.trim()) out+='<p>'+esc(l)+'</p>'; });
     return (B[0]?'<a href="'+esc(B[0])+'" target="_blank" rel="noopener"><img class="bimg" src="'+esc(B[0])+'" loading="lazy" alt="" style="max-width:200px"></a>':'')+'<h4 style="font-size:18px">'+esc(title||c.title)+'</h4>'+out; }
   function chanHtml(c,k){ var t=String(c.text[(CT.filter(function(x){return x[0]===k})[0]||[])[3]]||'');
+    if(/^쇼츠/.test(c.form||'')&&(k==='insta'||k==='tiktok')){ var vid=(String(c.shortsVideo||'').match(/\/d\/([\w-]+)/)||[])[1];
+      return '<div class="cprev">'+(vid?'<iframe src="https://drive.google.com/file/d/'+esc(vid)+'/preview" style="width:230px;height:409px;border:0;border-radius:12px;display:block;margin-bottom:10px" allow="autoplay" allowfullscreen></iframe>':'<small>영상을 만드는 중이에요. 다 만들어지면 여기서 바로 볼 수 있어요.</small>')+'<p>'+esc(t)+'</p></div><small>'+(k==='insta'?'이 영상이 인스타 릴스로 올라가요.':'이 영상이 틱톡에 올라가요. 음악은 올릴 때 틱톡에서 골라요.')+'</small>'; }
     if(k==='insta') return '<div class="cprev">'+(c.media.length?strip(c.media):'<small>카드 이미지는 아직 만드는 중이에요.</small>')+'<p>'+esc(t)+'</p></div><small>카드를 옆으로 넘겨 보는 게시물로 올라가요.</small>';
     if(k==='threads') return '<div class="cprev"><p>'+esc(t)+'</p>'+(c.media.length?strip(c.media):'')+'</div><small>글이 위에, 카드가 아래에 붙어서 올라가요.</small>';
     if(k==='tiktok'){ var body=t.replace(/\n\s*장면\s*[:：][\s\S]*$/,''), tm=body.match(/제목\s*[:：]\s*([^\n]+)/), rest=body.replace(/제목\s*[:：]\s*[^\n]+\n?/,'').replace(/^\s*설명\s*[:：]\s*/m,'').trim();
@@ -268,7 +270,7 @@
     if(k==='blog') return '<div class="cprev'+(WFULL[c.id]?'':' clip')+'">'+blogHtml(c)+'</div><div class="acts2"><button class="link" data-wfull="'+esc(c.id)+'">'+(WFULL[c.id]?'접기':'글 전체 보기')+'</button><button class="link" data-copyw="'+esc(c.id)+'">글 복사</button></div><small>블로그는 대표님이 직접 올려요. 글을 복사해 붙이고, 그림은 눌러서 저장한 뒤 같은 자리에 넣어 주세요.</small>';
     return ''; }
   function workItem(c,open){ var okd=/^확정|^게시/.test(c.status), fx=/^수정/.test(c.status), d=String(c.date).split('-'), wait=/^매장 확인/.test(c.status);
-    var tabs=CT.filter(function(x){return c.text[x[3]];}), cur=WTAB[c.id]&&tabs.some(function(x){return x[0]===WTAB[c.id]})?WTAB[c.id]:(tabs[0]||[])[0];
+    var tabs=CT.filter(function(x){return c.text[x[3]]&&!(x[0]==='tiktok'&&S.store&&S.store.shortsOn&&!/^쇼츠/.test(c.form||''));}), cur=WTAB[c.id]&&tabs.some(function(x){return x[0]===WTAB[c.id]})?WTAB[c.id]:(tabs[0]||[])[0];
     return '<details class="pl"'+(open?' open':'')+'><summary><span class="pf">'+(+d[1])+'월 '+(+d[2])+'일에 올라가요</span><b>'+esc(c.title)+'</b><span class="ps">'+(/^게시 완료/.test(c.status)?'<span class="chip ok">올라갔어요</span>':okd?'<span class="chip ok">좋아요</span>':fx?'<span class="chip warn">고치는 중</span>':'<span class="chip soft">확인 전</span>')+'</span></summary>'+
       '<small style="margin:8px 0 0">채널을 눌러 가며 올라갈 모습을 봐 주세요. 채널마다 글과 그림이 달라요.</small>'+
       '<div class="ctabs">'+tabs.map(function(x){return '<button class="ctab'+(x[0]===cur?' on':'')+'" data-wtab="'+esc(c.id)+'|'+x[0]+'"><img src="icons/'+x[2]+'" alt="">'+x[1]+'</button>';}).join('')+'</div>'+
@@ -282,7 +284,7 @@
   var LOGOS=null;
   function fillPreviews(){ if(!window.lfCards) return; [].forEach.call(document.querySelectorAll('[data-pv]'),function(el){ var key=el.dataset.pv, kind=el.dataset.kind, arg=el.dataset.arg; if(el.dataset.busy) return; el.dataset.busy='1';
       var o={name:S.store.name,color:S.store.color||'',kicker:S.store.industry||'',credit:false,design:S.store.design||(lfCards.guessDesign?lfCards.guessDesign(S.store.industry,S.store.name):'')}, job;
-      if(kind==='tt'){ var c=(S.works||[]).filter(function(x){return x.id===arg})[0]; job=(c&&lfCards.ready?lfCards.ready(c.text['틱톡 제목·설명']+(o.name||'')+(o.kicker||'')):Promise.resolve()).then(function(){ return c?lfCards.ttFrames(c.text['틱톡 제목·설명'],o):[]; }).then(function(L){ return L.map(function(cv){return small(cv,230);}); }); }
+      if(kind==='tt'){ var c=(S.works||[]).filter(function(x){return x.id===arg})[0]; job=(c?(c.artList||[]).reduce(function(pr,u){ return pr.then(function(L){ return lfApi({action:'owner_art',store:store,key:OKEY,id:c.id,src:u}).then(function(r){ return r&&r.ok&&lfCards.load?lfCards.load(r.mime,r.data):null; }).catch(function(){return null;}).then(function(im){ if(im) L.push(im); return L; }); }); },Promise.resolve([])):Promise.resolve([])).then(function(P){ o.pics=P; o.cover=P[0]||null; return c&&lfCards.ready?lfCards.ready(c.text['틱톡 제목·설명']+(o.name||'')+(o.kicker||'')):null; }).then(function(){ return c?lfCards.ttFrames(c.text['틱톡 제목·설명'],o):[]; }).then(function(L){ return L.map(function(cv){return small(cv,230);}); }); }
       else { var p=(S.plans||[]).filter(function(x){return String(x.row)===arg})[0]; job=(LOGOS?Promise.resolve(LOGOS):lfCards.logos('icons/').then(function(L){ LOGOS=L; return L; })).then(function(L){ o.logos=L; return p?lfCards.render(p.pages,o):[]; }).then(function(L){ return L.map(function(cv){return small(cv,190);}); }); }
       job.then(function(U){ if(!U.length){ el.innerHTML=''; return; } PV[key]=U; el.innerHTML=U.map(function(u){return '<img src="'+u+'" alt="" style="height:'+(kind==='tt'?230:190)+'px">';}).join(''); }).catch(function(){ el.innerHTML=''; }); }); }
   function worksCard(){
