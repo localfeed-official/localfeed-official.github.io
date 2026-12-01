@@ -25,8 +25,8 @@
 </div>
 <script src="config.js"></script>
 <link rel="stylesheet" href="fonts/fonts.css">
-<script src="cards.js?v=1130b"></script>
-<script src="skins.js?v=1201b"></script>
+<script src="cards.js?v=1201m"></script>
+<script src="skins.js?v=1201m"></script>
 <script>
 (function(){
   var K=null;
@@ -66,6 +66,36 @@
       var urls=(String(c.art||'').match(/https:\/\/[^\s,]+/g)||[]).slice(0,4), pp=PICS[c.id]?Promise.resolve(PICS[c.id]):urls.reduce(function(pr,u){ return pr.then(function(L){ return _api({action:'admin_art_data',k:K,id:c.id,src:u}).then(function(r){ return r.ok?lfCards.load(r.mime,r.data):null; }).catch(function(){return null;}).then(function(im){ if(im) L.push(im); return L; }); }); },Promise.resolve([]));
       pp.then(function(PP){ PICS[c.id]=PP; return lfCards.ready?lfCards.ready(t+(st.name||'')+(st.industry||'')):null; }).then(function(){ try{ var U=lfCards.ttFrames(t,{name:st.name||'',color:st.color||'',kicker:st.industry||'',design:st.design||(lfCards.guessDesign?lfCards.guessDesign(st.industry,st.name):''),pics:PICS[c.id]||[]}).map(function(cv){ var s=document.createElement('canvas'); s.height=480; s.width=270; s.getContext('2d').drawImage(cv,0,0,270,480); return s.toDataURL('image/jpeg',0.82); }); TTPV[c.id+'|'+t.length]=U; el.innerHTML=U.map(function(u){return '<img src="'+u+'" alt="" style="height:240px">';}).join(''); }catch(e){} }); }); }
   // 그림·영상 만들기. only 를 주면 그 부분만 다시 만든다: {cards:인스타·스레드 카드, blog:블로그 그림, dg:당근 배너, tt:틱톡 영상}
+  // 움직이는 카드뉴스: 표지 사진만 AI로 4초 움직이고(약 10크레딧), 글자 움직임은 여기서 그려 장마다 MP4 로 올린다. 게시할 때 영상 카드로 나간다
+  function makeMotion(id){ if(BUSY.cards){ say('지금 다른 카드를 그리고 있어요. 진행 표시가 끝나면 다시 눌러 주세요.'); return; }
+    var c=D.works.filter(function(x){return x.id===id})[0], st=c&&D.stores.filter(function(x){return x.code===c.store})[0]||{};
+    if(!c||!c.pages) return say('카드 문구가 없는 콘텐츠예요.');
+    var design=st.design||(lfCards.guessDesign?lfCards.guessDesign(st.industry,st.name):'info');
+    if(!lfCards.animFrame||!lfCards.encodeAsync||(lfCards.animKeys||[]).indexOf(design)<0) return say('움직이는 카드는 지금 정보형 디자인만 돼요. 매장 설정에서 카드 디자인을 정보형으로 바꾸면 쓸 수 있어요.');
+    if(!window.confirm('움직이는 카드를 만들까요?\n표지 사진을 4초 영상으로 만들어요(약 10크레딧, 1~3분). 글자 움직임은 무료예요.\n다 만들면 게시할 때 인스타·스레드에 영상 카드로 올라가요.')) return;
+    BUSY.cards=true; render(); var J=job('움직이는 표지 만드는 중');
+    function seek(v,t){ return new Promise(function(res){ if(Math.abs(v.currentTime-t)<0.01) return res(); var ok=false, f=function(){ if(ok) return; ok=true; res(); }; v.onseeked=f; setTimeout(f,1500); v.currentTime=t; }); }
+    function b64blob(bl){ return new Promise(function(res,rej){ var fr=new FileReader(); fr.onload=function(){ res(String(fr.result).split(',')[1]); }; fr.onerror=function(){ rej(new Error('영상을 읽지 못했어요.')); }; fr.readAsDataURL(bl); }); }
+    var V=null, O=null;
+    _api({action:'admin_motion',k:K,id:id,what:'start'}).then(function(r){ if(!r.ok) throw new Error(r.error); if(r.ready) return r;
+      return new Promise(function(res,rej){ var n=0; (function poll(){ n++; if(n>72) return rej(new Error('표지 영상이 너무 오래 걸려요. 잠시 뒤 다시 눌러 주세요(이어서 받아요).')); setTimeout(function(){ _api({action:'admin_motion',k:K,id:id,what:'check'}).then(function(r){ if(!r.ok) return rej(new Error(r.error)); if(r.ready) return res(r); J.set('움직이는 표지 만드는 중 · '+(n*5)+'초'); poll(); },rej); },5000); })(); });
+    }).then(function(r){ return new Promise(function(res,rej){ var bin=atob(r.data), u8=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+        var v=document.createElement('video'); v.muted=true; v.playsInline=true; v.preload='auto'; v.onloadeddata=function(){ res(v); }; v.onerror=function(){ rej(new Error('표지 영상을 열지 못했어요.')); }; v.src=URL.createObjectURL(new Blob([u8],{type:'video/mp4'})); }); })
+    .then(function(v){ V=v; J.set('사진 받는 중');
+      var have=PICS[c.id]; if(have&&have.length) return have;
+      return _api({action:'admin_art',k:K,id:c.id}).then(function(a){ if(!a.ok) return [];
+        var all=a.art.concat(a.photos||[]).filter(function(x,j,A){ return x&&A.indexOf(x)===j; }).slice(0,6), got=[];
+        return all.reduce(function(pr,x){ return pr.then(function(){ return _api({action:'admin_art_data',k:K,id:c.id,src:x}).then(function(r){ return r.ok?lfCards.load(r.mime,r.data):null; }).catch(function(){return null;}).then(function(im){ if(im) got.push(im); }); }); },Promise.resolve()).then(function(){ return got; }); }); })
+    .then(function(got){ var pics=[V].concat((got||[]).slice(1));
+      O={name:st.name||'',color:st.color||'',insta:st.insta||st.igName||'',kicker:st.industry||'',design:design,pics:pics,cover:V,last:got&&got.length>1?got[got.length-1]:V};
+      return lfCards.ready?lfCards.ready(JSON.stringify(c.pages)+(st.name||'')+(st.industry||'')+(O.insta||'')+'STEP 넘겨보기 →'):null; })
+    .then(function(){ var n=lfCards.parse(c.pages).slice(0,9).length, idx=0, FPS=30, N=108;
+      return (function slide(){ if(idx>=n) return; J.set('움직이는 카드 만드는 중 · '+(idx+1)+'/'+n+'장');
+        return lfCards.encodeAsync(1080,1350,FPS,N,function(f){ var t=f*1000/FPS; return (idx===0||O.pics.length<2?seek(V,Math.min((V.duration||4)-0.05,t/1000)):Promise.resolve()).then(function(){ return lfCards.animFrame(design,c.pages,O,idx,t); }); })
+          .then(b64blob).then(function(b){ J.set('움직이는 카드 올리는 중 · '+(idx+1)+'/'+n+'장'); return _api({action:'admin_card',k:K,id:id,n:'m'+(idx+1),data:b}); })
+          .then(function(r){ if(!r.ok) throw new Error(r.error); idx++; return slide(); }); })(); })
+    .then(function(){ BUSY.cards=false; J.end(); render(); say('움직이는 카드를 만들었어요. 게시할 때 인스타·스레드에 영상 카드로 올라가요.',true); })
+    .catch(function(e){ BUSY.cards=false; J.end(); render(); if(/^LOGIN/.test(e.message)) return logout(true); say('움직이는 카드: '+e.message); }); }
   function makeCards(ids,only){ if(!ids.length){ say('그릴 콘텐츠를 찾지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'); return; } if(BUSY.cards){ say('지금 다른 카드를 그리고 있어요. 왼쪽 아래 진행 표시가 끝나면 다시 눌러 주세요.'); return; } BUSY.cards=true; var all=!only; only=only||{cards:1,blog:1,dg:1,tt:1}; var i=0, last=null, J=job('그리기 시작');
     function b64(cv){ return cv.toDataURL('image/jpeg',0.9).split(',')[1]; }
     function done(msg){ BUSY.cards=false; J.end(); if(last) D=last; render(); if(msg) say(msg); else if(TTERR){ say('틱톡용 영상은 만들지 못했어요: '+TTERR); TTERR=''; } else if(!all) say('다시 만들었어요.',true); }
@@ -167,7 +197,7 @@
     var c=D.contents.filter(function(x){return x.store===s.code}).length; if(!c) return ['기획 만들 차례','warn'];
     return ['콘텐츠 '+c+'개','ok'];
   }
-  var SV='1201g', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
+  var SV='1201h', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
   var PK=[['인스타 이름',30,'인스타 → 프로필 편집 → 이름'],['인스타 소개',150,'인스타 → 프로필 편집 → 소개'],['스레드 소개',150,'스레드 → 프로필 편집 → 소개'],['틱톡 이름',30,'틱톡 → 프로필 편집 → 이름'],['틱톡 소개',80,'틱톡 → 프로필 편집 → 소개'],['당근 소개',200,'당근비즈니스 → 비즈프로필 → 소개'],['당근 단골 혜택',40,'당근비즈니스 → 비즈프로필 → 업체 정보 → 단골 혜택'],['블로그 소개',200,'네이버 블로그 → 관리 → 블로그 정보 → 소개글']];
   // 이번 주 일정: 날짜별로 어느 매장의 무엇이 올라가는지
   function refsHtml(s){ var R=REFS[s.code];
@@ -410,7 +440,7 @@
           (h[0]==='블로그 글'&&!c.text[h[0]]&&editW!==k?'<p>(아직 없음) <button class="link" data-blog="'+esc(c.id)+'">블로그 글 쓰기</button></p>':editW===k?'<textarea class="in" id="wT" style="min-height:'+(h[0]==='블로그 글'?'320':'130')+'px">'+esc(c.text[h[0]])+'</textarea><div class="acts" style="margin-top:6px"><button class="btn sm" data-wsave="'+esc(k)+'">저장</button><button class="btn sm gray" data-wedit="">취소</button></div>':'<p>'+esc(c.text[h[0]]||'(없음)')+'</p>')+'</div>'; }).join('')+
       (!/^쇼츠/.test(c.form)?'<small><b>표지 사진</b> '+(c.art?'소재 이미지 사용 · ':'매장이 보낸 사진을 씁니다(없으면 글자만) · ')+'<button class="link" data-art="'+esc(c.id)+'">소재 이미지 주소 넣기</button></small>':'')+
       (c.check?'<small><b>검수</b> '+esc(c.check)+'</small>':'')+(c.memo?'<small><b>메모</b> '+esc(c.memo)+'</small>':'')+
-      '<div class="acts" style="margin-top:10px">'+(c.pages&&!/^쇼츠/.test(c.form)?'<button class="btn sm gray" data-cards="'+esc(c.id)+'">'+(c.media.length?'카드 다시 만들기':'카드 만들기')+'</button>':'')+'<button class="btn sm gray" data-wrev="'+esc(c.id)+'" data-ch="">전체를 말로 고치기</button>'+(/^쇼츠/.test(c.form)?'':'<button class="btn sm gray" data-remake="'+esc(c.id)+'">글 다시 만들기</button>')+(c.text['당근 글']&&/^(확정|게시)/.test(c.status)?(function(){ var P=D.publishes.filter(function(p){return p.id===c.id&&p.ch==='당근';}), wait=P.some(function(p){return p.status==='요청';}), done=P.some(function(p){return p.status==='게시됨';});
+      '<div class="acts" style="margin-top:10px">'+(c.pages&&!/^쇼츠/.test(c.form)?'<button class="btn sm gray" data-cards="'+esc(c.id)+'">'+(c.media.length?'카드 다시 만들기':'카드 만들기')+'</button>'+(c.media.length>=2?'<button class="btn sm gray" data-motion="'+esc(c.id)+'">움직이는 카드 만들기</button>':''):'')+'<button class="btn sm gray" data-wrev="'+esc(c.id)+'" data-ch="">전체를 말로 고치기</button>'+(/^쇼츠/.test(c.form)?'':'<button class="btn sm gray" data-remake="'+esc(c.id)+'">글 다시 만들기</button>')+(c.text['당근 글']&&/^(확정|게시)/.test(c.status)?(function(){ var P=D.publishes.filter(function(p){return p.id===c.id&&p.ch==='당근';}), wait=P.some(function(p){return p.status==='요청';}), done=P.some(function(p){return p.status==='게시됨';});
         return wait?'<button class="btn sm gray" data-dgreq="cancel" data-id="'+esc(c.id)+'">당근 올리기 대기 중 · 취소</button>':'<button class="btn sm gray" data-dgreq="request" data-id="'+esc(c.id)+'">'+(done?'당근 다시 올리기':'당근 올리기')+'</button>'; })():'')+(/^쇼츠/.test(c.form)&&/^(대표님 확인|수정)/.test(c.status)?(c.shortsVideo?'<button class="btn sm" data-wdo="ok" data-id="'+esc(c.id)+'">확정 · 예정일에 올리기</button>':''):/^쇼츠 제작/.test(c.status)?'':/^(대표님 확인|수정)/.test(c.status)||!c.status?'<button class="btn sm" data-wdo="send" data-id="'+esc(c.id)+'">매장에 보내기</button>':/^매장 확인/.test(c.status)?'<button class="btn sm gray" data-wdo="hold" data-id="'+esc(c.id)+'">보낸 것 거두기</button>':/^(확정|게시 실패)/.test(c.status)?'<button class="btn sm" data-pubnow="'+esc(c.id)+'">지금 올리기</button>':'')+(/^게시/.test(c.status)&&c.media.length?'<button class="btn sm gray" data-repost="'+esc(c.id)+'">'+(REPOST===c.id?'닫기':'다시 올리기')+'</button>':'')+'</div>'+
       (REPOST===c.id?(function(){ var tt=(D.ttStores||'').split(/[\s,]+/).indexOf(c.store)>=0, old=D.publishes.filter(function(p){return p.id===c.id&&p.status==='게시됨'&&/^https:/.test(p.link);});
         return '<div class="caution" style="margin-top:10px"><b>어디에 다시 올릴까요?</b> 고른 채널에만 새 게시물이 하나 더 올라가요. 먼저 올라간 게시물은 자동으로 지워지지 않으니, 앱에서 직접 지워 주세요.'+(old.length?' 먼저 올라간 것: '+old.map(function(p){return '<a href="'+esc(p.link)+'" target="_blank" rel="noopener">'+esc(p.ch)+'</a>';}).join(' · '):'')+
@@ -472,6 +502,7 @@
         makeTexts(rows); };});
     [].forEach.call(document.querySelectorAll('[data-q]'),function(b){b.onclick=function(){ if(b.dataset.q==='cancel'&&!window.confirm('아직 시작하지 않은 작업을 취소할까요? 지금 처리 중인 한 건은 끝까지 갑니다.')) return; call({action:'admin_queue',what:b.dataset.q},b); };});
     [].forEach.call(document.querySelectorAll('[data-blog]'),function(b){b.onclick=function(){ b.dataset.job='블로그 글 쓰기'; call({action:'admin_make_blog',id:b.dataset.blog},b); };});
+    [].forEach.call(document.querySelectorAll('[data-motion]'),function(b){ if(BUSY.cards) b.disabled=true; b.onclick=function(){ try{ makeMotion(b.dataset.motion); }catch(e){ BUSY.cards=false; say('움직이는 카드: '+e.message); } }; });
     [].forEach.call(document.querySelectorAll('[data-cards]'),function(b){ if(BUSY.cards){ b.disabled=true; b.textContent='그리는 중…'; } b.onclick=function(){ var ids=b.dataset.cards.split(',').filter(Boolean); b.disabled=true; b.textContent='그리는 중…'; var lack=ids.map(function(id){ return D.works.filter(function(x){return x.id===id;})[0]; }).filter(function(c){ return c&&!/^쇼츠/.test(c.form||'')&&String(c.art||'').split(/[\s,]+/).filter(function(u){return /^https:/.test(u);}).length<3; }); if(lack.length&&!b.dataset.noart){ PENDCARDS=ids; return queue('art',lack.map(function(c){ return {store:c.store,value:c.id}; }),'카드에 넣을 그림 만들기').then(function(){ say('카드에 넣을 그림부터 만들고 있어요(한 건에 1분쯤). 다 되면 카드를 자동으로 그려요. 이 창은 열어 두세요.',true); }); } try{ makeCards(ids); }catch(e){ b.disabled=false; b.textContent='카드 만들기'; BUSY.cards=false; say('카드 만들기를 시작하지 못했어요: '+e.message); } }; });
     var tb=$('topbar'); tb.hidden=false; $('sf').innerHTML='<option value="">전체 매장 ('+D.stores.length+'곳)</option>'+D.stores.map(function(s){return '<option value="'+esc(s.code)+'"'+(FIL===s.code?' selected':'')+'>'+esc(s.name)+'</option>';}).join(''); $('sf').onchange=function(){FIL=this.value;render();}; $('tbnote').textContent=FIL?'이 매장 것만 보고 있어요':'';
     [].forEach.call(document.querySelectorAll('[data-grp]'),function(b){b.onclick=function(){OPENG[b.dataset.grp]=!OPENG[b.dataset.grp];render();};});

@@ -153,6 +153,20 @@
           while(n<N&&enc.encodeQueueSize<4){ frame(Math.min(n*1000/FPS,L.length*per-1)); var vf=new VideoFrame(cv,{timestamp:Math.round(n*1e6/FPS),duration:Math.round(1e6/FPS)}); enc.encode(vf,{keyFrame:n%FPS===0}); vf.close(); n++; }
           if(n<N) return setTimeout(step,0);
           enc.flush().then(function(){ mux.finalize(); res(new Blob([mux.target.buffer],{type:'video/mp4'})); },rej); })(); }); }); }
+  // 움직이는 카드뉴스: draw(n) 이 n번째 장면 캔버스를 (Promise로) 돌려주면 W×H MP4 로 묶는다
+  function encodeAsync(VW,VH,FPS,N,draw){
+    if(!window.VideoEncoder||!window.VideoFrame) return Promise.reject(new Error('이 브라우저는 영상을 만들지 못해요. 크롬에서 해 주세요.'));
+    return loadMuxer().then(function(){ var codecs=['avc1.640028','avc1.4D4028','avc1.42E028'];
+      return codecs.reduce(function(p,c){ return p.then(function(ok){ if(ok) return ok; return VideoEncoder.isConfigSupported({codec:c,width:VW,height:VH,bitrate:4000000,framerate:FPS}).then(function(r){ return r.supported?c:''; },function(){ return ''; }); }); },Promise.resolve(''));
+    }).then(function(codec){ if(!codec) throw new Error('이 컴퓨터는 영상 인코딩을 지원하지 않아요.');
+      return new Promise(function(res,rej){
+        var mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:VW,height:VH,frameRate:FPS},fastStart:'in-memory'}), dead=false;
+        var enc=new VideoEncoder({output:function(ch,meta){ mux.addVideoChunk(ch,meta); },error:function(e){ dead=true; rej(new Error('영상을 만들다 멈췄어요: '+e.message)); }});
+        enc.configure({codec:codec,width:VW,height:VH,bitrate:5000000,framerate:FPS});
+        var n=0; (function step(){ if(dead) return; if(n>=N){ enc.flush().then(function(){ mux.finalize(); res(new Blob([mux.target.buffer],{type:'video/mp4'})); },rej); return; }
+          Promise.resolve(draw(n)).then(function(cv){ if(dead) return; var vf=new VideoFrame(cv,{timestamp:Math.round(n*1e6/FPS),duration:Math.round(1e6/FPS)}); enc.encode(vf,{keyFrame:n%FPS===0}); vf.close(); n++;
+            if(enc.encodeQueueSize>4) setTimeout(step,10); else step(); }).catch(function(e){ dead=true; rej(e); }); })(); }); }); }
+
   // 완성된 쇼츠 영상에 대본의 자막을 얹는다: 영상은 풀어서 한 장씩 다시 그리고(글자는 여기서 그리므로 깨지지 않는다), 소리는 손대지 않고 그대로 옮긴다
   function loadMp4box(){ if(window.MP4Box) return Promise.resolve(); return new Promise(function(res,rej){ var s=document.createElement('script'); s.src='mp4box.js?v=1'; s.onload=function(){ res(); }; s.onerror=function(){ rej(new Error('영상 읽는 도구를 불러오지 못했어요.')); }; document.head.appendChild(s); }); }
   function capTimes(script,dur){ var S=shScenes(script), T=S.map(function(x){ var m=String(x.time).match(/(\d+(?:\.\d+)?)\s*[~\-–]\s*(\d+(?:\.\d+)?)/); return m?[+m[1],+m[2]]:null; }), end=0;
@@ -350,7 +364,7 @@
     capDraw(ctx,VW,VH*0.77,sc.cap,sc.hi,st,1,null); ctx.textAlign='left'; ctx.textBaseline='top';
     if(sc.say){ ctx.fillStyle='rgba(255,255,255,.55)'; ctx.font='700 34px '+F; ctx.fillText('말',M,1610); var sy=wordFit(ctx,'“'+sc.say+'”',VW-M*2,5,[50,46,42,38],'500'); ctx.fillStyle='rgba(255,255,255,.92)'; ctx.font='500 '+sy.size+'px '+F; lines(ctx,sy.lines.slice(0,4),M,1660,Math.round(sy.size*1.45)); }
     return cv; }
-  window.lfCards={ parse:parse,
+  window.lfCards={ parse:parse, encodeAsync:encodeAsync,
     caption:caption, capTimes:capTimes, sayChunks:sayChunks,
     shScenes:shScenes, capStyle:capStyle, shBoard:function(script,o){ var S=shScenes(script), st=capStyle(script); o=o||{}; o.style=st; return S.map(function(s,i){ return shDraw(s,i,S.length,o); }); },
     ttScenes:ttScenes, ttFrames:function(text,o){ var S=ttScenes(text); if(S.length<3) return []; var L=S.map(function(s,i){ return ttDraw(s,i,S.length,o||{}); }); if(o&&o.credit===true) L.push(ttCredit(o)); return L; }, ttCredit:ttCredit,
