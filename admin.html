@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <script src="cards.js?v=1201m"></script>
-<script src="skins.js?v=1202e"></script>
+<script src="skins.js?v=1202i"></script>
 <script>
 (function(){
   var K=null;
@@ -211,7 +211,7 @@
     var c=D.contents.filter(function(x){return x.store===s.code}).length; if(!c) return ['기획 만들 차례','warn'];
     return ['콘텐츠 '+c+'개','ok'];
   }
-  var SV='1202h', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
+  var SV='1202i', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
   var PK=[['인스타 이름',30,'인스타 → 프로필 편집 → 이름'],['인스타 소개',150,'인스타 → 프로필 편집 → 소개'],['스레드 소개',150,'스레드 → 프로필 편집 → 소개'],['틱톡 이름',30,'틱톡 → 프로필 편집 → 이름'],['틱톡 소개',80,'틱톡 → 프로필 편집 → 소개'],['당근 소개',200,'당근비즈니스 → 비즈프로필 → 소개'],['당근 단골 혜택',40,'당근비즈니스 → 비즈프로필 → 업체 정보 → 단골 혜택'],['블로그 소개',200,'네이버 블로그 → 관리 → 블로그 정보 → 소개글']];
   // 이번 주 일정: 날짜별로 어느 매장의 무엇이 올라가는지
   function refsHtml(s){ var R=REFS[s.code];
@@ -331,7 +331,7 @@
     var cs=D.contents.filter(function(c){return c.store===s.code}), ps=D.publishes.filter(function(p){return p.store===s.code});
     function kv(k,v){return v?'<div class="kv"><span>'+k+'</span><p>'+esc(v)+'</p></div>':'';}
     var head='<div class="hd"><div><button class="link" data-tab="stores">← 매장 목록</button><h1>'+esc(s.name)+'</h1><small>'+esc([s.dong,s.industry,s.code,s.phone,s.joined?'가입 '+s.joined:'',s.noPin?'로그인 아직 안 정함':'','이번 달 쓴 돈 '+cost(s.code)].filter(Boolean).join(' · '))+'</small></div><div class="acts">'+(s.research?'<button class="btn sm sec" data-planmake="'+esc(s.code)+'" data-week="'+esc(D.nextWeek||'')+'">다음 주 기획 만들기</button>':'')+(s.research?'<button class="btn sm sec" data-redo="'+esc(s.code)+'">이번 주 오늘부터 다시 기획</button>':'')+(ownStore(s.code)?'<button class="btn sm gray" data-wipe="'+esc(s.code)+'">처음부터 다시</button>':'')+'<button class="btn sm gray" data-done="resetpin" data-store="'+esc(s.code)+'">비밀번호 다시 정하기</button><button class="btn sm gray" style="color:var(--bad)" data-done="remove" data-store="'+esc(s.code)+'" data-name="'+esc(s.name)+'">삭제</button></div></div>';
-    var DS=[['series','s','시리즈 (어두운)'],['seriesL','s','시리즈 (따뜻한 어두운)'],['magazine','hair','잡지'],['diary','nail','스티커 다이어리'],['editorial','pila','에디토리얼'],['glass','skin','유리 카드'],['bold','gym','굵은 글씨'],['round','pet','동글동글'],['chat','den','채팅 Q&A'],['note','piano','노트'],['receipt','bake','영수증'],['info','','정보형'],['poster','','포스터'],['pop','','파스텔 팝'],['basic','','기본(예전 디자인)']], curD=s.design||(window.lfCards&&lfCards.guessDesign?lfCards.guessDesign(s.industry,s.name):'magazine');
+    var DS=[['series','s','시리즈 (어두운)'],['seriesL','s','시리즈 (따뜻한 어두운)']], curD=/^series/.test(s.design||'')?s.design:(window.lfCards&&lfCards.guessDesign?lfCards.guessDesign(s.industry,s.name):'series');
     var picker='<div class="box"><h2>카드뉴스 디자인</h2><small style="display:block;color:var(--s);margin:-6px 0 12px">이 매장 카드뉴스는 고른 디자인으로 계속 만들어요. 바꾸면 그다음 만드는 카드부터 적용돼요.'+(s.design?'':' 아직 안 골라서 업종에 맞춰 "'+esc((DS.filter(function(d){return d[0]===curD;})[0]||[])[2]||'')+'"로 만들어요.')+'</small><div class="dpick">'+DS.map(function(d){ return '<button data-design="'+d[0]+'" data-store="'+esc(s.code)+'" class="'+(curD===d[0]?'on':'')+'">'+(d[1]?'<img src="img/d-'+d[0]+'.jpg" alt="" loading="lazy">':'<span class="ph">Aa</span>')+'<b>'+d[2]+'</b></button>'; }).join('')+'</div></div>';
     var setup=picker+'<div class="two"><div><div class="box"><h2>시작하기 '+nDone(s)+' / '+KEYS.length+'</h2>'+KEYS.map(function(k,i){return '<div class="line"><span class="num '+(ok(st[k])?'on':'')+'">'+(i+1)+'</span><div class="g"><b>'+KNAME[k]+'</b><small>'+esc(note[k]||'')+'</small></div>'+(k==='ig'&&st.igbiz==='done'&&st.tester!=='done'?'<span class="chip warn">테스터 등록</span>':chip(st[k],k==='ig'||k==='th'||k==='tt'?'연결':'완료'))+'</div>';}).join('')+'</div></div>'+
       '<div><div class="box"><h2>이용 기간</h2><div style="padding-bottom:14px;line-height:2.2">'+plan(s)+'</div></div>'+

@@ -408,7 +408,7 @@
       ctx.fillStyle=c.bg; ctx.fillRect(0,0,W,H); cov(ctx,P(9),0,0,W,H,0,.4,'#20232b');
       var g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'rgba(8,9,12,.5)'); g.addColorStop(.35,'rgba(8,9,12,.45)'); g.addColorStop(.7,'rgba(8,9,12,.86)'); g.addColorStop(1,'rgba(8,9,12,.95)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
       ap(ctx,100,function(){ one(ctx,o.name||'',MS,MS-10,28,'800',FF.g,'#fff'); },'fade');
-      var cta=unstar(R.items[0]||'')||(handle(o)?'프로필 링크에서 예약하세요':'저장해 두고 필요할 때 보세요');
+      var cta=unstar(R.items[0]||'')||(handle(o)?'프로필 링크에서 확인하세요':'저장해 두고 필요할 때 보세요');
       var hh=mh(ctx,R.big||o.name,W-MS*2,3,[84,76,68],'800',1.24), sh=R.small?mh(ctx,R.small,W-MS*2,2,[38,35],'500',1.5)+30:0, y=H-MS-90-110-sh-hh-50;
       y=ap(ctx,300,function(){ return hl(ctx,R.big||o.name,MS,y,W-MS*2,3,[84,76,68],'800','#fff',c.acc,1.24); });
       if(R.small) y=ap(ctx,650,function(){ return T(ctx,unstar(R.small),MS,y+30,W-MS*2,2,[38,35],'500',FF.g,c.sub,1.5); });
@@ -479,13 +479,16 @@
     var cy=y+30; (B.chips||[]).forEach(function(c){ ctx.font='800 32px '+FF.g; var cw=ctx.measureText(c).width+44; if(x+cw>px-30) return; chip(ctx,c,x,cy,32,'800',FF.g,dark?'#2a2a2a':'#fff',fg,22,12); cy+=72; });
     box(ctx,0,SZ-120,SZ,120,0,t.dark==='#F2A46B'?t.ink:t.dark); one(ctx,'당근에서 단골 맺고 소식 받기  →',SZ/2,SZ-120+38,40,'800',FF.g,'#fff','center'); return cv; }
   var baseTT=lfCards.ttFrames, baseDG=lfCards.daangnBanner;
+  // 예전 디자인(잡지·정보형 등)을 골라 둔 매장도 새 시리즈 디자인으로 그린다
+  function nd(d,o){ return (d&&!/^series/.test(d)&&d!=='basic'&&d!=='auto')?guess(o&&o.kicker,o&&o.name):d; }
+  function no(o){ o=o||{}; var d=nd(o.design,o); return d===o.design?o:Object.assign({},o,{design:d}); }
   function picsOf(o){ var pics=(o.pics&&o.pics.length?o.pics:[o.cover,o.last]).filter(Boolean); return function(i){ return pics.length?(i===9?(o.last||pics[pics.length-1]):pics[i%pics.length]):null; }; }
-  lfCards.ttFrames=function(text,o){ o=o||{}; text=unstar(text); if(!o.design||!TH[o.design]) return baseTT(text,o); var Sc=lfCards.ttScenes(text); if(Sc.length<3) return []; var P=picsOf(o); var L=Sc.map(function(sc,i){ return ttSkin(o.design,sc,i,Sc.length,o,P); }); if(o.credit===true&&lfCards.ttCredit) L.push(lfCards.ttCredit(o)); return L; };
-  lfCards.daangnBanner=function(Pp,o){ o=o||{}; if(Pp&&Pp.banner){ Pp=Object.assign({},Pp,{banner:Object.assign({},Pp.banner,{big:unstar(Pp.banner.big),em:unstar(Pp.banner.em)})}); } if(!o.design||!TH[o.design]) return baseDG(Pp,o); var B=Pp.banner||{big:Pp.title,em:'',chips:[]}; return dgSkin(o.design,B,o,picsOf(o)); };
+  lfCards.ttFrames=function(text,o){ o=no(o); text=unstar(text); if(!o.design||!TH[o.design]) return baseTT(text,o); var Sc=lfCards.ttScenes(text); if(Sc.length<3) return []; var P=picsOf(o); var L=Sc.map(function(sc,i){ return ttSkin(o.design,sc,i,Sc.length,o,P); }); if(o.credit===true&&lfCards.ttCredit) L.push(lfCards.ttCredit(o)); return L; };
+  lfCards.daangnBanner=function(Pp,o){ o=no(o); if(Pp&&Pp.banner){ Pp=Object.assign({},Pp,{banner:Object.assign({},Pp.banner,{big:unstar(Pp.banner.big),em:unstar(Pp.banner.em)})}); } if(!o.design||!TH[o.design]) return baseDG(Pp,o); var B=Pp.banner||{big:Pp.title,em:'',chips:[]}; return dgSkin(o.design,B,o,picsOf(o)); };
   lfCards.ready=function(text){ return document.fonts&&document.fonts.load?Promise.all(FONTS.map(function(f){ return document.fonts.load(f,(String(text||'')+'가나다ABC0123456789 ·→!?/').slice(0,4000)); })).catch(function(){}):Promise.resolve(); };
   // 움직이는 카드: idx(0=표지, 1~=가운데, 마지막=끝) 장의 t(ms) 순간을 그린 캔버스. 정보형부터 지원
-  lfCards.animKeys=['info','series','seriesL'];
-  lfCards.animFrame=function(key,pages,o,idx,t){ var P=lfCards.parse(pages).slice(0,9); AT=t; try{ return drawSkinOne(key,P,o,idx); } finally { AT=null; } };
+  lfCards.animKeys=KEYS.slice();
+  lfCards.animFrame=function(key,pages,o,idx,t){ key=nd(key,o); var P=lfCards.parse(pages).slice(0,9); AT=t; try{ return drawSkinOne(key,P,o,idx); } finally { AT=null; } };
   function drawSkinOne(key,P,o,idx){ var sk=S[key], pics=(o.pics&&o.pics.length?o.pics:[o.cover,o.last]).filter(Boolean), n=P.length, mids=P.slice(1,n>2?n-1:n), cnt=mids.length;
     var Pk=function(i){ return pics.length?(i===9?(o.last||pics[pics.length-1]):pics[i%pics.length]):null; };
     var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var ctx=cv.getContext('2d'); ctx.textBaseline='top';
@@ -495,7 +498,7 @@
     return cv; }
   lfCards.designs=KEYS.map(function(k){ return {key:k,name:S[k].name}; });
   lfCards.guessDesign=guess;
-  lfCards.render=function(pages,o){ o=o||{}; var key=o.design==='auto'||!o.design?null:o.design; if(!key||!S[key]) return base(unstar(pages),o);
+  lfCards.render=function(pages,o){ o=no(o); var key=o.design==='auto'||!o.design?null:o.design; if(!key||!S[key]) return base(unstar(pages),o);
     var P=lfCards.parse(pages); if(P.length<2) return Promise.reject(new Error('장별 문구가 없어 카드를 만들 수 없어요.'));
     var ready=document.fonts&&document.fonts.load?Promise.all(FONTS.map(function(f){ return document.fonts.load(f,(String(pages)+(o.name||'')+(o.kicker||'')+(o.insta||'')+'가나다ABC0123456789 ·→!?/').slice(0,3000)); })).catch(function(){}):Promise.resolve();
     return ready.then(function(){ return base('1 x / 2 x',Object.assign({},o,{credit:true})).then(function(B){ var L=drawSkin(key,P.slice(0,9),o); if(o.credit!==false) L.push(B[B.length-1]); return L; }); }); };
