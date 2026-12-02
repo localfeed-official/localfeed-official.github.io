@@ -498,6 +498,21 @@
     if(B.em){ ctx.font='900 50px '+FF.g; var f=fit(ctx,B.em,w-50,2,[52,46,40],'900',FF.g), bh=Math.round(f.size*1.3)*f.lines.length+40; box(ctx,x,y+30,w,bh,18,t.acc); T(ctx,B.em,x+25,y+50,w-50,2,[52,46,40],'900',FF.g,dark||t.acc==='#E9D3B4'||t.acc==='#DDE8A6'||t.acc==='#F1B93A'?'#111':'#fff',1.3); y+=30+bh; }
     var cy=y+30; (B.chips||[]).forEach(function(c){ ctx.font='800 32px '+FF.g; var cw=ctx.measureText(c).width+44; if(x+cw>px-30) return; chip(ctx,c,x,cy,32,'800',FF.g,dark?'#2a2a2a':'#fff',fg,22,12); cy+=72; });
     box(ctx,0,SZ-120,SZ,120,0,t.dark==='#F2A46B'?t.ink:t.dark); one(ctx,'당근에서 단골 맺고 소식 받기  →',SZ/2,SZ-120+38,40,'800',FF.g,'#fff','center'); return cv; }
+  // 인스타 스토리(1080×1920): 그날 카드뉴스 표지를 세로 한 장으로. o.mkt 이면 모집용(답장으로 "시안"), 아니면 새 글 알림
+  function storySkin(key,text,o,P){ var t=TH[key]||TH.series, VW=1080, VH=1920, cv=document.createElement('canvas'); cv.width=VW; cv.height=VH; var ctx=cv.getContext('2d'); ctx.textBaseline='top';
+    var pg=lfCards.parse(text), c0=String((pg[0]||{}).text||'').split(/\s*\|\s*/), big=unstar(c0[0]||o.title||''), sub=unstar(c0[1]||''), INK='#0B0D12', n=pg.length;
+    ctx.fillStyle=t.bg; ctx.fillRect(0,0,VW,VH); pic(ctx,P(0),0,0,VW,1240,function(){ ctx.beginPath(); ctx.rect(0,0,VW,1240); },t.dark);
+    var g1=ctx.createLinearGradient(0,0,0,420); g1.addColorStop(0,'rgba(0,0,0,.55)'); g1.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g1; ctx.fillRect(0,0,VW,420);
+    var g2=ctx.createLinearGradient(0,620,0,1240); g2.addColorStop(0,rgba(t.bg,0)); g2.addColorStop(1,rgba(t.bg,1)); ctx.fillStyle=g2; ctx.fillRect(0,620,VW,622);
+    chip(ctx,o.mkt?'무료 시안':'새 글',M,250,38,'800',FF.g,t.acc,INK,28,15); one(ctx,o.name||'',VW-M,262,36,'700',FF.g,'rgba(255,255,255,.9)','right');
+    var y=T(ctx,big,M,940,VW-M*2,3,[108,96,86,76,68],'900',FF.g,'#fff',1.2); box(ctx,M,y+30,140,12,6,t.acc);
+    y=T(ctx,sub,M,y+76,VW-M*2,2,[52,46,42],'600',FF.g,'rgba(255,255,255,.82)',1.4);
+    var line=o.mkt?(/사진 3장/.test(big+sub)?'':'사진 3장이면 무료 시안을 보내 드려요'):(n>1?'카드 '+n+'장으로 정리했어요':''), btn=o.mkt?'이 스토리에 "시안"이라고 답장 주세요':'프로필에서 새 글 보기';
+    var ly=Math.max(1440,y+56); if(line){ one(ctx,line,M,ly,42,'700',FF.g,'#fff'); ly+=84; }
+    var by=Math.max(1540,ly+10); box(ctx,M,by,VW-M*2,116,58,t.acc); one(ctx,btn,VW/2,by+37,42,'800',FF.g,INK,'center');
+    if(o.note) one(ctx,o.note,VW/2,by+136,30,'600',FF.g,'rgba(255,255,255,.6)','center');
+    return cv; }
+  lfCards.story=function(text,o){ o=no(o); return storySkin(o.design&&TH[o.design]?o.design:'series',text,o,picsOf(o)); };
   var baseTT=lfCards.ttFrames, baseDG=lfCards.daangnBanner;
   // 예전 디자인(잡지·정보형 등)을 골라 둔 매장도 새 시리즈 디자인으로 그린다
   function nd(d,o){ return (d&&!/^series/.test(d)&&d!=='basic'&&d!=='auto')?guess(o&&o.kicker,o&&o.name):d; }
