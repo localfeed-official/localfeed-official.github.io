@@ -455,9 +455,11 @@
     pic(ctx,img,x,y,w,h,function(){ rr(ctx,x,y,w,h,sh==='glass'?44:sh==='rect'?28:0); },t.acc); return y+h; }
   function ttSkin(key,sc,i,n,o,P){ var t=TH[key], VW=1080, VH=1920, cv=document.createElement('canvas'); cv.width=VW; cv.height=VH; var ctx=cv.getContext('2d'); ctx.textBaseline='top';
     var first=i===0, lastS=i===n-1&&n>1, light=t.ink!=='#fff';
-    if(first){ pic(ctx,P(0),0,0,VW,VH,function(){ ctx.beginPath(); ctx.rect(0,0,VW,VH); },t.dark); var g=ctx.createLinearGradient(0,0,0,VH); g.addColorStop(0,'rgba(0,0,0,.25)'); g.addColorStop(.45,'rgba(0,0,0,.05)'); g.addColorStop(1,'rgba(0,0,0,.85)'); ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
-      chip(ctx,o.name||'',M,160,34,'800',FF.g,t.acc,key==='bold'?'#111':(t.acc==='#E9D3B4'||t.acc==='#DDE8A6'||t.acc==='#F1B93A'?t.ink:'#fff'),26,14);
-      var y=T(ctx,sc.big,M,1180,VW-M*2,3,[124,110,98,86],t.hw,t.hf,'#fff',1.18); box(ctx,M,y+26,150,14,7,t.acc); T(ctx,sc.sub,M,y+70,VW-M*2,2,[52,46,40],'700',FF.g,'#eee',1.4); return cv; }
+    if(first){ pic(ctx,P(0),0,0,VW,VH,function(){ ctx.beginPath(); ctx.rect(0,0,VW,VH); },t.dark); var g=ctx.createLinearGradient(0,0,0,VH); g.addColorStop(0,'rgba(0,0,0,.3)'); g.addColorStop(.3,'rgba(0,0,0,.05)'); g.addColorStop(.72,'rgba(0,0,0,.78)'); g.addColorStop(1,'rgba(0,0,0,.9)'); ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
+      // 틱톡 프로필 목록은 영상 가운데를 3:4로 잘라 보여 주고(위아래 240px씩 잘림) 맨 아래에 조회수를 겹친다. 표지 글은 y 300~1480 안에 둔다
+      chip(ctx,o.name||'',M,300,34,'800',FF.g,t.acc,/^series/.test(key)?'#0B0D12':key==='bold'?'#111':(t.acc==='#E9D3B4'||t.acc==='#DDE8A6'||t.acc==='#F1B93A'?t.ink:'#fff'),26,14);
+      var fc=fit(ctx,sc.big,VW-M*2,3,[124,110,98,86],t.hw,t.hf), fs2=sc.sub?fit(ctx,sc.sub,VW-M*2,2,[52,46,40],'700',FF.g):null, hh=Math.round(fc.size*1.18)*fc.lines.length+(fs2?70+Math.round(fs2.size*1.4)*fs2.lines.length:40);
+      var y=T(ctx,sc.big,M,1470-hh,VW-M*2,3,[fc.size],t.hw,t.hf,'#fff',1.18); box(ctx,M,y+26,150,14,7,t.acc); T(ctx,sc.sub,M,y+70,VW-M*2,2,[52,46,40],'700',FF.g,'#eee',1.4); return cv; }
     if(/^series/.test(key)){ var INK='#0B0D12', ph=lastS?1000:1120, pad2=function(v){ return (v<10?'0':'')+v; };
       ctx.fillStyle=t.bg; ctx.fillRect(0,0,VW,VH); pic(ctx,P(lastS?9:i),0,0,VW,ph,function(){ ctx.beginPath(); ctx.rect(0,0,VW,ph); },t.dark);
       var g1=ctx.createLinearGradient(0,0,0,340); g1.addColorStop(0,'rgba(0,0,0,.45)'); g1.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g1; ctx.fillRect(0,0,VW,340);
