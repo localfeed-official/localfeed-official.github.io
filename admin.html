@@ -103,9 +103,9 @@
     .then(function(got){ var pics=[V].concat((got||[]).slice(1));
       O={name:st.name||'',color:st.color||'',insta:st.insta||st.igName||'',kicker:st.industry||'',design:design,pics:pics,cover:V,last:got&&got.length>1?got[got.length-1]:V};
       return lfCards.ready?lfCards.ready(JSON.stringify(c.pages)+(st.name||'')+(st.industry||'')+(O.insta||'')+'STEP 넘겨보기 →'):null; })
-    .then(function(){ var sp=opt.speed||mvSpeed(), DUR={slow:4500,normal:3600,fast:2800}[sp]||3600, n=lfCards.parse(c.pages).slice(0,9).length, idx=0, FPS=30, N=Math.round(DUR/1000*FPS), K=3600/DUR;
+    .then(function(){ var sp=opt.speed||mvSpeed(), DUR={slow:4500,normal:3600,fast:2800}[sp]||3600, n=lfCards.parse(c.pages).slice(0,9).length, idx=0, FPS=30, N=Math.round(DUR/1000*FPS), SPD=3600/DUR;
       return (function slide(){ if(idx>=n) return; J.set('움직이는 카드 만드는 중 · '+(idx+1)+'/'+n+'장');
-        return lfCards.encodeAsync(1080,1350,FPS,N,function(f){ var t=f*1000/FPS; return (idx===0||O.pics.length<2?seek(V,Math.min((V.duration||4)-0.05,t/1000)):Promise.resolve()).then(function(){ return lfCards.animFrame(design,c.pages,O,idx,t*K+(idx===0?2600:0)); }); })   // 표지는 첫 순간부터 글이 다 보이게(인스타 썸네일이 영상 첫 장면이라서). 표지는 사진만 움직인다
+        return lfCards.encodeAsync(1080,1350,FPS,N,function(f){ var t=f*1000/FPS; return (idx===0||O.pics.length<2?seek(V,Math.min((V.duration||4)-0.05,t/1000)):Promise.resolve()).then(function(){ return lfCards.animFrame(design,c.pages,O,idx,t*SPD+(idx===0?2600:0)); }); })   // 표지는 첫 순간부터 글이 다 보이게(인스타 썸네일이 영상 첫 장면이라서). 표지는 사진만 움직인다
           .then(b64blob).then(function(b){ J.set('움직이는 카드 올리는 중 · '+(idx+1)+'/'+n+'장'); return _api({action:'admin_card',k:K,id:id,n:'m'+(idx+1),data:b}); })
           .then(function(r){ if(!r.ok) throw new Error(r.error); idx++; return slide(); }); })(); })
     .then(function(){ BUSY.cards=false; J.end(); render(); say('움직이는 카드를 만들었어요. 아래에서 바로 볼 수 있어요. 게시할 때 인스타·스레드에 영상 카드로 올라가요.',true); loadMotion(id); })
