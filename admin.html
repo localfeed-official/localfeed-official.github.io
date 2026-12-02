@@ -70,11 +70,11 @@
   // 움직이는 카드 미리보기: 만든 장들을 받아 와서 카드 아래에 재생하고, 고칠 점을 적으면 다시 만든다
   function mvHtml(id){ var m=MV[id]; if(!m) return '';
     return '<div class="mvbox" style="margin-top:12px;padding:14px;border:1px solid #E5E8EB;border-radius:14px;background:#F9FAFB">'+
-      '<div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px">'+m.urls.map(function(u,i){ return '<div style="flex:0 0 auto;text-align:center"><video src="'+u+'" autoplay muted loop playsinline style="width:200px;border-radius:10px;display:block;background:#000"></video><small>'+(i+1)+'장</small></div>'; }).join('')+'</div>'+
-      (m.urls.length?'':'<small>아직 만든 움직이는 카드가 없어요. "움직이는 카드 만들기"를 눌러 주세요.</small>')+
+      '<div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px">'+m.urls.map(function(u,i){ return '<div style="flex:0 0 auto;text-align:center"><video src="'+u+'" autoplay muted loop playsinline style="width:200px;border-radius:10px;display:block;background:#000"></video><small>표지 (1장) · 나머지 장은 그림 그대로 올라가요</small></div>'; }).join('')+'</div>'+
+      (m.urls.length?'':'<small>아직 만든 움직이는 표지가 없어요. "움직이는 카드 만들기"를 눌러 주세요.</small>')+
       '<textarea data-mvtext="'+esc(id)+'" rows="2" placeholder="고칠 점을 적어 주세요. 예: 2장 제목을 더 짧게, 표지 사진이 너무 흔들려요" style="width:100%;margin-top:10px;box-sizing:border-box;border:1px solid #D1D6DB;border-radius:10px;padding:10px;font:inherit"></textarea>'+
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><select data-mvspeed style="border:1px solid #D1D6DB;border-radius:8px;padding:6px 8px;font:inherit">'+[['slow','느리게 · 장당 4.5초'],['normal','보통 · 장당 3.6초'],['fast','빠르게 · 장당 2.8초']].map(function(x){ return '<option value="'+x[0]+'"'+(mvSpeed()===x[0]?' selected':'')+'>'+x[1]+'</option>'; }).join('')+'</select><button class="btn sm" data-mvfix="'+esc(id)+'">고쳐서 다시 만들기</button><button class="btn sm gray" data-mvredo="'+esc(id)+'">글자 움직임만 다시 (무료)</button><button class="btn sm gray" data-mvcover="'+esc(id)+'">표지 움직임 새로 (약 10크레딧)</button><button class="btn sm gray" data-mvclear="'+esc(id)+'">움직이는 카드 지우기</button></div>'+
-      '<small style="display:block;margin-top:6px;color:#8B95A1">속도를 고르면 다음에 만들 때부터 그 속도로 만들어요. 글이나 카드 문구를 고치면 카드와 움직이는 카드를 다시 만들어요. 표지 영상은 그대로 써서 추가 비용이 없어요.</small></div>'; }
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><select data-mvspeed style="border:1px solid #D1D6DB;border-radius:8px;padding:6px 8px;font:inherit">'+[['slow','길게 · 4.5초'],['normal','보통 · 3.6초'],['fast','짧게 · 2.8초']].map(function(x){ return '<option value="'+x[0]+'"'+(mvSpeed()===x[0]?' selected':'')+'>'+x[1]+'</option>'; }).join('')+'</select><button class="btn sm" data-mvfix="'+esc(id)+'">고쳐서 다시 만들기</button><button class="btn sm gray" data-mvredo="'+esc(id)+'">표지 영상 다시 만들기 (무료)</button><button class="btn sm gray" data-mvcover="'+esc(id)+'">표지 움직임 새로 (약 10크레딧)</button><button class="btn sm gray" data-mvclear="'+esc(id)+'">움직이는 카드 지우기</button></div>'+
+      '<small style="display:block;margin-top:6px;color:#8B95A1">첫 장(표지)만 움직이고, 제목은 처음부터 보여요. 길이를 고르면 다음에 만들 때부터 적용돼요. 글이나 카드 문구를 고치면 카드와 움직이는 카드를 다시 만들어요. 표지 영상은 그대로 써서 추가 비용이 없어요.</small></div>'; }
   function mvSpeed(){ try{ return localStorage.getItem('lf_mvspeed')||'normal'; }catch(e){ return 'normal'; } }
   function loadMotion(id){ var J=job('움직이는 카드 불러오는 중');
     return _api({action:'admin_motion',k:K,id:id,what:'list'}).then(function(r){ if(!r.ok) throw new Error(r.error); var urls=[];
@@ -104,11 +104,12 @@
       O={name:st.name||'',color:st.color||'',insta:st.insta||st.igName||'',kicker:st.industry||'',design:design,pics:pics,cover:V,last:got&&got.length>1?got[got.length-1]:V};
       return lfCards.ready?lfCards.ready(JSON.stringify(c.pages)+(st.name||'')+(st.industry||'')+(O.insta||'')+'STEP 넘겨보기 →'):null; })
     .then(function(){ var sp=opt.speed||mvSpeed(), DUR={slow:4500,normal:3600,fast:2800}[sp]||3600, n=lfCards.parse(c.pages).slice(0,9).length, idx=0, FPS=30, N=Math.round(DUR/1000*FPS), SPD=3600/DUR;
-      return (function slide(){ if(idx>=n) return; J.set('움직이는 카드 만드는 중 · '+(idx+1)+'/'+n+'장');
+      n=1;   // 첫 장(표지)만 움직인다. 나머지 장은 그림 그대로 올라간다
+      return (function slide(){ if(idx>=n) return; J.set('움직이는 표지 만드는 중');
         return lfCards.encodeAsync(1080,1350,FPS,N,function(f){ var t=f*1000/FPS; return (idx===0||O.pics.length<2?seek(V,Math.min((V.duration||4)-0.05,t/1000)):Promise.resolve()).then(function(){ return lfCards.animFrame(design,c.pages,O,idx,t*SPD+(idx===0?2600:0)); }); })   // 표지는 첫 순간부터 글이 다 보이게(인스타 썸네일이 영상 첫 장면이라서). 표지는 사진만 움직인다
-          .then(b64blob).then(function(b){ J.set('움직이는 카드 올리는 중 · '+(idx+1)+'/'+n+'장'); return _api({action:'admin_card',k:K,id:id,n:'m'+(idx+1),data:b}); })
+          .then(b64blob).then(function(b){ J.set('움직이는 표지 올리는 중'); return _api({action:'admin_card',k:K,id:id,n:'m'+(idx+1),data:b}); })
           .then(function(r){ if(!r.ok) throw new Error(r.error); idx++; return slide(); }); })(); })
-    .then(function(){ BUSY.cards=false; J.end(); render(); say('움직이는 카드를 만들었어요. 아래에서 바로 볼 수 있어요. 게시할 때 인스타·스레드에 영상 카드로 올라가요.',true); loadMotion(id); })
+    .then(function(){ BUSY.cards=false; J.end(); render(); say('움직이는 표지를 만들었어요. 아래에서 바로 볼 수 있어요. 게시할 때 첫 장만 영상으로, 나머지 장은 그림으로 올라가요.',true); loadMotion(id); })
     .catch(function(e){ BUSY.cards=false; J.end(); render(); if(/^LOGIN/.test(e.message)) return logout(true); say('움직이는 카드: '+e.message); }); }
   function makeCards(ids,only){ if(!ids.length){ say('그릴 콘텐츠를 찾지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'); return; } if(BUSY.cards){ say('지금 다른 카드를 그리고 있어요. 왼쪽 아래 진행 표시가 끝나면 다시 눌러 주세요.'); return; } BUSY.cards=true; var all=!only; only=only||{cards:1,blog:1,dg:1,tt:1}; var i=0, last=null, J=job('그리기 시작');
     function b64(cv){ return cv.toDataURL('image/jpeg',0.9).split(',')[1]; }
@@ -211,7 +212,7 @@
     var c=D.contents.filter(function(x){return x.store===s.code}).length; if(!c) return ['기획 만들 차례','warn'];
     return ['콘텐츠 '+c+'개','ok'];
   }
-  var SV='1202i', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
+  var SV='1202j', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
   var PK=[['인스타 이름',30,'인스타 → 프로필 편집 → 이름'],['인스타 소개',150,'인스타 → 프로필 편집 → 소개'],['스레드 소개',150,'스레드 → 프로필 편집 → 소개'],['틱톡 이름',30,'틱톡 → 프로필 편집 → 이름'],['틱톡 소개',80,'틱톡 → 프로필 편집 → 소개'],['당근 소개',200,'당근비즈니스 → 비즈프로필 → 소개'],['당근 단골 혜택',40,'당근비즈니스 → 비즈프로필 → 업체 정보 → 단골 혜택'],['블로그 소개',200,'네이버 블로그 → 관리 → 블로그 정보 → 소개글']];
   // 이번 주 일정: 날짜별로 어느 매장의 무엇이 올라가는지
   function refsHtml(s){ var R=REFS[s.code];
