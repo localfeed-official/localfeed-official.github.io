@@ -319,7 +319,7 @@
     return y+L.length*h; }
   function SER(dark){ var MS=88;
     // 사진 한 장을 여러 장처럼: 장마다 다른 부분을 크게 잘라 쓴다
-    var CROPS=[{z:1,fx:.5,fy:.5},{z:1.55,fx:.32,fy:.62},{z:1.7,fx:.7,fy:.42},{z:1.45,fx:.55,fy:.78},{z:1.9,fx:.42,fy:.3},{z:1.6,fx:.75,fy:.7},{z:1.35,fx:.25,fy:.35}];
+    var CROPS=[{z:1,fx:.5,fy:.5},{z:1.3,fx:.35,fy:.6},{z:1.4,fx:.65,fy:.45},{z:1.25,fx:.5,fy:.72},{z:1.45,fx:.45,fy:.4},{z:1.35,fx:.7,fy:.65},{z:1.2,fx:.3,fy:.45}];
     function picZ(ctx,img,x,y,w,h,cr,ph,path){ ctx.save(); if(path) path(); else { ctx.beginPath(); ctx.rect(x,y,w,h); } ctx.clip();
       if(!img){ ctx.fillStyle=ph||'#2a2d35'; ctx.fillRect(x,y,w,h); ctx.restore(); return; }
       var w0=img.videoWidth||img.naturalWidth||img.width, h0=img.videoHeight||img.naturalHeight||img.height, z=(cr&&cr.z)||1; if(AT!=null) z*=1.08-0.08*Math.min(1,AT/4200);
