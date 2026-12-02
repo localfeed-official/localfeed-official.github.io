@@ -105,7 +105,7 @@
       return lfCards.ready?lfCards.ready(JSON.stringify(c.pages)+(st.name||'')+(st.industry||'')+(O.insta||'')+'STEP 넘겨보기 →'):null; })
     .then(function(){ var sp=opt.speed||mvSpeed(), DUR={slow:4500,normal:3600,fast:2800}[sp]||3600, n=lfCards.parse(c.pages).slice(0,9).length, idx=0, FPS=30, N=Math.round(DUR/1000*FPS), K=3600/DUR;
       return (function slide(){ if(idx>=n) return; J.set('움직이는 카드 만드는 중 · '+(idx+1)+'/'+n+'장');
-        return lfCards.encodeAsync(1080,1350,FPS,N,function(f){ var t=f*1000/FPS; return (idx===0||O.pics.length<2?seek(V,Math.min((V.duration||4)-0.05,t/1000)):Promise.resolve()).then(function(){ return lfCards.animFrame(design,c.pages,O,idx,t*K); }); })
+        return lfCards.encodeAsync(1080,1350,FPS,N,function(f){ var t=f*1000/FPS; return (idx===0||O.pics.length<2?seek(V,Math.min((V.duration||4)-0.05,t/1000)):Promise.resolve()).then(function(){ return lfCards.animFrame(design,c.pages,O,idx,t*K+(idx===0?2600:0)); }); })   // 표지는 첫 순간부터 글이 다 보이게(인스타 썸네일이 영상 첫 장면이라서). 표지는 사진만 움직인다
           .then(b64blob).then(function(b){ J.set('움직이는 카드 올리는 중 · '+(idx+1)+'/'+n+'장'); return _api({action:'admin_card',k:K,id:id,n:'m'+(idx+1),data:b}); })
           .then(function(r){ if(!r.ok) throw new Error(r.error); idx++; return slide(); }); })(); })
     .then(function(){ BUSY.cards=false; J.end(); render(); say('움직이는 카드를 만들었어요. 아래에서 바로 볼 수 있어요. 게시할 때 인스타·스레드에 영상 카드로 올라가요.',true); loadMotion(id); })
@@ -211,7 +211,7 @@
     var c=D.contents.filter(function(x){return x.store===s.code}).length; if(!c) return ['기획 만들 차례','warn'];
     return ['콘텐츠 '+c+'개','ok'];
   }
-  var SV='1202a', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
+  var SV='1202g', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
   var PK=[['인스타 이름',30,'인스타 → 프로필 편집 → 이름'],['인스타 소개',150,'인스타 → 프로필 편집 → 소개'],['스레드 소개',150,'스레드 → 프로필 편집 → 소개'],['틱톡 이름',30,'틱톡 → 프로필 편집 → 이름'],['틱톡 소개',80,'틱톡 → 프로필 편집 → 소개'],['당근 소개',200,'당근비즈니스 → 비즈프로필 → 소개'],['당근 단골 혜택',40,'당근비즈니스 → 비즈프로필 → 업체 정보 → 단골 혜택'],['블로그 소개',200,'네이버 블로그 → 관리 → 블로그 정보 → 소개글']];
   // 이번 주 일정: 날짜별로 어느 매장의 무엇이 올라가는지
   function refsHtml(s){ var R=REFS[s.code];
