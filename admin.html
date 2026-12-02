@@ -211,7 +211,7 @@
     var c=D.contents.filter(function(x){return x.store===s.code}).length; if(!c) return ['기획 만들 차례','warn'];
     return ['콘텐츠 '+c+'개','ok'];
   }
-  var SV='1202g', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
+  var SV='1202h', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
   var PK=[['인스타 이름',30,'인스타 → 프로필 편집 → 이름'],['인스타 소개',150,'인스타 → 프로필 편집 → 소개'],['스레드 소개',150,'스레드 → 프로필 편집 → 소개'],['틱톡 이름',30,'틱톡 → 프로필 편집 → 이름'],['틱톡 소개',80,'틱톡 → 프로필 편집 → 소개'],['당근 소개',200,'당근비즈니스 → 비즈프로필 → 소개'],['당근 단골 혜택',40,'당근비즈니스 → 비즈프로필 → 업체 정보 → 단골 혜택'],['블로그 소개',200,'네이버 블로그 → 관리 → 블로그 정보 → 소개글']];
   // 이번 주 일정: 날짜별로 어느 매장의 무엇이 올라가는지
   function refsHtml(s){ var R=REFS[s.code];
