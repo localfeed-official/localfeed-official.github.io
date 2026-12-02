@@ -185,7 +185,7 @@
       .catch(function(e){ say(e.message); b.disabled=false; b.textContent='로그인'; }); };
   }
   function ico(p){return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';}
-  var NAV=[['dash','대시보드','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],['stores','매장','<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/>'],['week','이번 주 일정','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['pubs','발행 기록','<path d="M4 12l16-8-6 16-3-6z"/>'],['set','연결 · 설정','<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>']];
+  var NAV=[['dash','대시보드','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],['stores','매장','<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/>'],['mkt','마케팅','<path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M17 9a4 4 0 0 1 0 6"/>'],['week','이번 주 일정','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['pubs','발행 기록','<path d="M4 12l16-8-6 16-3-6z"/>'],['set','연결 · 설정','<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>']];
   var KEYS=['place','intro','photos','voice','blog','daangn','igbiz','ig','th','tt'];
   var KNAME={place:'매장 정보',intro:'가게 소개',photos:'사진·얼굴',voice:'목소리',blog:'블로그 주소',daangn:'당근',igbiz:'인스타 비즈니스 전환',ig:'인스타 연결',th:'스레드 연결',tt:'틱톡 연결'};
   function ok(v){return v==='done'||v==='later'||v==='skip';}
@@ -212,7 +212,7 @@
     var c=D.contents.filter(function(x){return x.store===s.code}).length; if(!c) return ['기획 만들 차례','warn'];
     return ['콘텐츠 '+c+'개','ok'];
   }
-  var SV='1202k', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
+  var SV='1202m', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
   var PK=[['인스타 이름',30,'인스타 → 프로필 편집 → 이름'],['인스타 소개',150,'인스타 → 프로필 편집 → 소개'],['스레드 소개',150,'스레드 → 프로필 편집 → 소개'],['틱톡 이름',30,'틱톡 → 프로필 편집 → 이름'],['틱톡 소개',80,'틱톡 → 프로필 편집 → 소개'],['당근 소개',200,'당근비즈니스 → 비즈프로필 → 소개'],['당근 단골 혜택',40,'당근비즈니스 → 비즈프로필 → 업체 정보 → 단골 혜택'],['블로그 소개',200,'네이버 블로그 → 관리 → 블로그 정보 → 소개글']];
   // 이번 주 일정: 날짜별로 어느 매장의 무엇이 올라가는지
   function refsHtml(s){ var R=REFS[s.code];
@@ -427,7 +427,7 @@
       (R.length?'':'<div class="caution" style="margin:8px 0">채널별 기획이 없어요(예전 방식으로 만든 기획). "말로 고쳐 달라고 하기"에 "채널별 기획 채워 줘"라고 적으면 채워요.</div>'); }
   function ownStore(code){ return (D.shortsStores||'').split(/[\s,]+/).indexOf(code)>=0; }
   function pitem(p){ var s=/^(확인|보냄)/.test(p.admin);
-    return '<details class="pl" data-k="p'+p.row+'"'+(editRow===p.row?' open':'')+'><summary><span class="pf">'+esc(p.form)+'</span><b>'+esc(p.topic)+'</b><span class="ps">'+pchip(p)+'</span></summary>'+chanPlan(p)+
+    return '<details class="pl" data-k="p'+p.row+'"'+(editRow===p.row?' open':'')+'><summary><span class="pf">'+esc(p.form)+(isMkt(p)?' · 모집':'')+'</span><b>'+esc(p.topic)+'</b><span class="ps">'+pchip(p)+'</span></summary>'+chanPlan(p)+
       (p.note?'<div class="caution" style="margin:8px 0"><b>매장 대표님 한 줄</b> '+esc(p.note)+'</div>':'')+
       (p.basis?'<small><b>참고한 구조</b> '+esc(p.basis)+'</small>':'')+(p.urls?'<small><b>근거</b> '+p.urls.split(/\s*,\s*/).map(function(u,i){return /^https:\/\//.test(u)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">글 '+(i+1)+'</a>':'';}).join(' · ')+'</small>':'')+(p.memo?'<small><b>메모</b> '+esc(p.memo)+'</small>':'')+
       (editRow===p.row?'<div style="margin-top:10px"><label class="fld"><span>주제</span><input class="in" id="eT" value="'+esc(p.topic)+'"></label><label class="fld"><span>장별 문구 (한 줄에 한 장)</span><textarea class="in" id="eP" style="min-height:170px">'+esc(p.pages.split(' / ').join('\n'))+'</textarea></label><label class="fld"><span>채널 기획 (한 줄에 한 채널, "당근: …" 꼴)</span><textarea class="in" id="eC" style="min-height:110px">'+esc(p.chans||'')+'</textarea></label><div class="acts"><button class="btn sm" data-plansave="'+p.row+'">저장</button><button class="btn sm gray" data-planedit="0">취소</button></div></div>':'')+
@@ -468,6 +468,36 @@
   V.refs=function(){return '<div class="hd"><h1>레퍼런스 조사</h1></div><div class="box"><h2>업종별 조사 현황</h2>'+(D.industries.length?'<table class="tbl"><thead><tr><th>업종</th><th>모은 글</th><th>마지막 조사</th><th>해시태그</th><th>블로그 키워드</th></tr></thead><tbody>'+D.industries.filter(function(i){ if(!FIL) return true; var s=D.stores.filter(function(x){return x.code===FIL})[0]; return s&&s.industry===i.name; }).map(function(i){return '<tr><td><b>'+esc(i.name)+'</b></td><td>'+(i.running?'<span class="chip soft">조사 중</span>':'<span class="chip '+(i.count?'ok':'')+'">'+i.count+'건</span>')+'</td><td>'+esc(md(i.last)||'-')+'</td><td><small>'+esc(i.ig)+'</small></td><td><small>'+esc(i.blog)+'</small></td></tr>';}).join('')+'</tbody></table>':'<p class="empty">업종이 없습니다.</p>')+'<p class="empty">조사는 매장 상세나 대시보드 알림의 "조사 시작"으로 겁니다. 인스타·틱톡은 10분쯤 뒤에 들어옵니다. 해시태그와 키워드는 시트의 업종 탭에서 고칩니다. <a href="'+esc(D.sheet)+'" target="_blank" rel="noopener">시트 열기</a></p></div>';};
   V.contents=function(){return '<div class="hd"><div><h1>기획 · 콘텐츠</h1><small>기획은 매장별·주별로 묶여 있어요. 먼저 읽어 보고 "매장에 보내기"를 누르면 매장 대표님 화면에 뜹니다.</small></div></div>'+pgroups(F(D.plans),!FIL)+wlist(F(D.works),!FIL);};
   V.pubs=function(){return '<div class="hd"><h1>발행 기록</h1></div><div class="box"><h2>최근 '+F(D.publishes).length+'건</h2>'+(F(D.publishes).length?ptable(F(D.publishes),!FIL):'<p class="empty">아직 없습니다.</p>')+'</div>';};
+  // ---------- 마케팅 탭: 로컬피드 자체 모집용. 매장용 정보 카드뉴스와 레퍼런스·기획 규칙을 따로 쓴다 ----------
+  var MKT_DOC='https://claude.ai/artifact/AvNYgsQ9LWcQnMx4XXJ7CH';
+  function mktStore(){ var L=(D.shortsStores||'').split(/[\s,]+/).filter(Boolean); return (D.stores.filter(function(s){return L.indexOf(s.code)>=0;})[0]||{}).code||''; }
+  function isMkt(p){ return Number(p.order)>=((D.mkt||{}).from||31)||/^마케팅/.test(p.basis||''); }
+  var MKT_REPLY=[
+    ['첫 답장 (1시간 안에)','안녕하세요, 로컬피드예요. 어떤 가게 하세요? 업종과 동네만 알려 주시면 바로 비슷한 예시 보여 드릴게요.'],
+    ['예시 보낼 때','이런 식으로 만들어요. 대표님 가게 사진 3장 보내 주시면 대표님 가게로 만들어 드려요.'],
+    ['사진 받으면','받았어요. 내일 ○시까지 시안 보내 드릴게요. 꼭 넣고 싶은 내용(가격, 이벤트, 영업시간)이 있으면 같이 알려 주세요.'],
+    ['시안 보낼 때','대표님 가게로 만든 시안이에요. 바꾸고 싶은 글이나 사진이 있으면 말씀해 주세요. 마음에 드시면 "올려 주세요" 한마디면 3주 무료 체험을 시작해요.'],
+    ['체험 시작','감사해요. 가입 링크 보내 드릴게요. 가입하시면 매주 올라갈 글을 대표님 휴대폰으로 먼저 보내 드려요.'],
+    ['답이 끊기면 3일 뒤 한 번만','시안은 보셨어요? 바쁘시면 답 안 주셔도 괜찮아요. 필요하실 때 이 대화방에 말씀만 주세요.'],
+    ['"시안" 댓글에','감사해요! DM으로 사진 받는 방법 보내 드릴게요.'],
+    ['"얼마예요?" 댓글에','고정 게시물에 가격 다 적어 뒀어요. 무료 시안부터 받아 보셔도 돼요.'],
+    ['"가격" 문의에','기본 29만 원, 쇼츠 39만 원, 쇼츠 플러스 59만 원(한 달)이에요. 처음 5곳은 3주 무료이고, 이어서 쓰시면 쇼츠 요금제를 3개월 동안 29만 원에 드려요. 먼저 무료 시안 보시고 정하셔도 돼요.']];
+  V.mkt=function(){ var M=D.mkt||{refs:[],leads:[],kinds:[],steps:[]}, st=mktStore(), P=D.plans.filter(function(p){return p.store===st&&isMkt(p);}), ords={}; P.forEach(function(p){ords[p.week+'|'+p.order]=1;});
+    var W=D.works.filter(function(c){return c.store===st&&ords[c.week+'|'+c.order];}), L=M.leads||[], steps=M.steps||[];
+    var cnt=function(i){ return L.filter(function(x){ var k=steps.indexOf(x.step); return x.step!=='그만'?k>=i:false; }).length; }, goal=[30,15,15,5];
+    var funnel='<div class="box"><div class="hd" style="margin:0 0 10px"><div><h2 style="margin:0">먼저 연락 온 가게</h2><small>우리가 먼저 메시지를 보내지 않아요. 대표님이 먼저 "시안"이라고 남긴 곳만 적어요. 전화번호는 적지 않아요.</small></div></div>'+
+      '<table class="tbl"><thead><tr><th>단계</th><th>지금</th><th>2주 목표</th></tr></thead><tbody>'+['먼저 온 연락','사진 받은 가게','시안 보낸 가게','체험 시작'].map(function(n,i){ return '<tr><td>'+n+'</td><td><b>'+cnt(i)+'</b></td><td>'+goal[i]+'</td></tr>'; }).join('')+'</tbody></table>'+
+      '<div class="acts" style="margin:12px 0;flex-wrap:wrap;gap:6px;justify-content:flex-start"><select class="in" id="mlCh" style="max-width:150px">'+['인스타 댓글','인스타 DM','스토리 답장','메시지 광고','신청서 광고','카카오 채널','당근 채팅','스레드','틱톡','블로그','지인'].map(function(c){return '<option>'+c+'</option>';}).join('')+'</select><input class="in" id="mlShop" placeholder="가게 이름 또는 계정" style="max-width:180px"><input class="in" id="mlInd" placeholder="업종" style="max-width:110px"><input class="in" id="mlDong" placeholder="동네" style="max-width:110px"><input class="in" id="mlMemo" placeholder="메모 (선택)" style="max-width:220px"><button class="btn sm" data-mkt="lead_add">적기</button></div>'+
+      (L.length?'<table class="tbl"><thead><tr><th>받은 날</th><th>채널</th><th>가게</th><th>업종 · 동네</th><th>단계</th><th></th></tr></thead><tbody>'+L.slice().reverse().map(function(x){ return '<tr><td>'+esc(md(x.at))+'</td><td>'+esc(x.ch)+'</td><td><b>'+esc(x.shop)+'</b>'+(x.memo?'<br><small>'+esc(x.memo)+'</small>':'')+'</td><td>'+esc([x.ind,x.dong].filter(Boolean).join(' · '))+'</td><td><select class="in" data-mlstep="'+x.row+'" data-shop="'+esc(x.shop)+'" style="min-width:110px">'+steps.map(function(s){return '<option'+(s===x.step?' selected':'')+'>'+s+'</option>';}).join('')+'</select></td><td><button class="link" data-mldel="'+x.row+'" data-shop="'+esc(x.shop)+'">지우기</button></td></tr>'; }).join('')+'</tbody></table>':'<p class="empty">아직 없어요. "시안" 댓글이나 채팅이 오면 여기에 한 줄씩 적어 주세요.</p>')+'</div>';
+    var plan='<div class="box"><div class="hd" style="margin:0 0 10px"><div><h2 style="margin:0">모집용 기획</h2><small>업종 예시, 전후 비교, 대표님 고민, 만드는 과정, 가격 공개 다섯 소재로 카드뉴스 3건을 짜요. 마지막 장은 늘 "댓글에 시안"으로 끝나요. 매장용 정보 카드뉴스 기획과 따로 굴러가요.</small></div></div>'+
+      (st?'<div class="acts" style="flex-wrap:wrap;gap:6px;justify-content:flex-start"><input class="in" id="mkWish" placeholder="이번에 바라는 것 (선택) 예: 네일샵 예시를 꼭 넣어 줘" style="max-width:360px"><button class="btn sm" data-mkt="plan" data-week="next">다음 주 기획 만들기 (월·수·금)</button><button class="btn sm gray" data-mkt="plan" data-week="this">이번 주 남은 날로 만들기</button><button class="btn sm gray" data-mkt="plan_drop" data-week="next">다음 주 마케팅 기획 지우기</button></div>':'<div class="caution">로컬피드 자체 매장을 찾지 못했어요. 스크립트 속성 SHORTS_STORES 에 적힌 매장코드를 확인해 주세요.</div>')+'</div>'+
+      (P.length?pgroups(P,false):'')+(W.length?wlist(W,false):'');
+    var refs='<div class="box"><div class="hd" style="margin:0 0 10px"><div><h2 style="margin:0">마케팅 레퍼런스 '+(M.refs||[]).length+'개</h2><small>마음에 든 모집·광고 게시물을 넣어 두면 기획할 때 구조만 참고해요. 문장은 베끼지 않아요. 주소만으로는 내용을 읽을 수 없어서, 첫 문구나 좋았던 점을 한 줄 같이 적어 주세요.</small></div>'+((M.refs||[]).some(function(r){return r.by==='Claude 정리';})?'':'<button class="btn sm gray" data-mkt="seed">기본 구조 메모 6개 넣기</button>')+'</div>'+
+      '<div class="acts" style="margin:0 0 12px;flex-wrap:wrap;gap:6px;justify-content:flex-start"><input class="in" id="mrUrl" placeholder="게시물 주소 (https://…)" style="max-width:300px"><input class="in" id="mrHook" placeholder="첫 문구 (표지에 적힌 말)" style="max-width:240px"><input class="in" id="mrMemo" placeholder="좋았던 점 한 줄" style="max-width:260px"><select class="in" id="mrForm" style="max-width:110px"><option>카드뉴스</option><option>영상</option><option>광고</option><option>글</option></select><select class="in" id="mrKind" style="max-width:130px">'+(M.kinds||[]).map(function(k){return '<option>'+esc(k)+'</option>';}).join('')+'</select><button class="btn sm" data-mkt="ref_add">넣기</button></div>'+
+      ((M.refs||[]).length?'<table class="tbl"><thead><tr><th>채널 · 형식</th><th>소재</th><th>첫 문구 · 좋았던 점</th><th></th></tr></thead><tbody>'+M.refs.slice().reverse().map(function(r){ return '<tr><td>'+esc(r.ch+' · '+r.form)+(r.by==='Claude 정리'?'<br><small>Claude 정리</small>':'')+'</td><td>'+esc(r.kind)+'</td><td>'+(r.hook?'<b>'+esc(r.hook)+'</b><br>':'')+'<small>'+esc(r.memo)+'</small>'+(r.url?'<br><a class="link" target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">게시물 열기</a>':'')+'</td><td><button class="link" data-mkt="ref_del" data-row="'+r.row+'">빼기</button></td></tr>'; }).join('')+'</tbody></table>':'<p class="empty">아직 없어요. 없어도 기획은 소재 규칙대로 만들어져요.</p>')+'</div>';
+    var reply='<div class="box"><h2>답장 문구</h2><small>대표님이 먼저 연락한 대화에서만 써요. 안부는 한 번만 보내고, "괜찮아요"라는 답이 오면 다시 연락하지 않아요.</small>'+MKT_REPLY.map(function(r){ return '<div class="line"><div class="g"><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></div><button class="btn sm gray" data-copy="'+esc(r[1])+'">복사</button></div>'; }).join('')+'</div>';
+    var week='<div class="box"><h2>채널별 할 일</h2><table class="tbl"><thead><tr><th>채널</th><th>분량</th><th>대표님이 남기는 것</th></tr></thead><tbody>'+[['인스타그램','피드 하루 1, 스토리 2','댓글 "시안", 스토리 답장'],['스레드','글 하루 2','댓글, 프로필 방문'],['당근 비즈프로필','소식 주 3 (월·수·금)','채팅 "시안"'],['카카오 채널','늘 열어 둠','"시안" 입력'],['네이버 블로그','글 주 2 (직접 올림)','카카오 채널 링크'],['틱톡','영상 주 3','프로필 링크']].map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>';}).join('')+'</tbody></table><small>광고 설정, 2주 일정표, 예산은 <a class="link" target="_blank" rel="noopener noreferrer" href="'+MKT_DOC+'">온라인 영업 플레이북</a>에 있어요. 메타 로그인, 카드 등록, 광고 게재 버튼은 대표님이 직접 눌러요.</small></div>';
+    return '<div class="hd"><div><h1>마케팅</h1><small>로컬피드를 알리고 무료 체험 가게를 모으는 곳이에요. 온라인 영업 플레이북대로 굴려요.</small></div></div>'+funnel+plan+refs+reply+week; };
   V.set=function(){function row(t,d,href){return '<div class="line"><div class="g"><b>'+t+'</b><small>'+d+'</small></div><a class="btn sm gray" target="_blank" rel="noopener" href="'+esc(href)+'">열기</a></div>';}
     var U=D.usage||{month:{},byJob:{},total:0,calls:0,last:0}, won=function(u){return '약 '+Math.round(u*1450).toLocaleString()+'원 ($'+u.toFixed(2)+')';};
     var names={}; D.stores.forEach(function(s){names[s.code]=s.name;});
@@ -496,6 +526,16 @@
     [].forEach.call(document.querySelectorAll('[data-stab]'),function(b){b.onclick=function(){STAB=b.dataset.stab;render();};});
     [].forEach.call(document.querySelectorAll('[data-open]'),function(b){b.onclick=function(){ if(cur!==b.dataset.open||tab!=='store') STAB='todo'; if(b.dataset.go) STAB=b.dataset.go; if(b.dataset.shopen) SHOPEN[b.dataset.shopen]=true; if(b.dataset.wopen) openW=b.dataset.wopen; cur=b.dataset.open;tab='store';say('');render();window.scrollTo(0,0);};});
     [].forEach.call(document.querySelectorAll('[data-copy]'),function(b){b.onclick=function(){copy(b.dataset.copy,b);};});
+    [].forEach.call(document.querySelectorAll('[data-mkt]'),function(b){ b.onclick=function(){ var w=b.dataset.mkt, st=mktStore(), g=function(id){ var e=document.getElementById(id); return e?e.value.trim():''; }, body={action:'admin_mkt',what:w,store:st};
+      if(w==='ref_add') body.value=JSON.stringify({url:g('mrUrl'),hook:g('mrHook'),memo:g('mrMemo'),form:g('mrForm'),kind:g('mrKind')});
+      else if(w==='ref_del'){ if(!window.confirm('이 레퍼런스를 뺄까요?')) return; body.value=b.dataset.row; }
+      else if(w==='lead_add') body.value=JSON.stringify({ch:g('mlCh'),shop:g('mlShop'),ind:g('mlInd'),dong:g('mlDong'),memo:g('mlMemo')});
+      else if(w==='plan'){ if(!window.confirm((b.dataset.week==='this'?'이번 주 남은 날':'다음 주 월·수·금')+'에 올릴 모집용 카드뉴스 기획을 만들까요? 1~2분 걸리고 작성 비용이 들어요.')) return; body.week=b.dataset.week; body.value=g('mkWish'); b.dataset.job='마케팅 기획 만드는 중 (1~2분)'; }
+      else if(w==='plan_drop'){ if(!window.confirm('다음 주 마케팅 기획 중 아직 글을 만들지 않은 것을 지울까요?')) return; body.week=b.dataset.week; }
+      call(body,b); }; });
+    [].forEach.call(document.querySelectorAll('[data-mlstep]'),function(s){ s.onchange=function(){ call({action:'admin_mkt',what:'lead_step',store:mktStore(),value:JSON.stringify({row:s.dataset.mlstep,shop:s.dataset.shop,step:s.value})}); }; });
+    [].forEach.call(document.querySelectorAll('[data-mldel]'),function(b){ b.onclick=function(){ if(!window.confirm('이 기록을 지울까요?')) return; call({action:'admin_mkt',what:'lead_del',store:mktStore(),value:JSON.stringify({row:b.dataset.mldel,shop:b.dataset.shop})},b); }; });
+
     [].forEach.call(document.querySelectorAll('[data-done]'),function(b){b.onclick=function(){
       var v='', w=b.dataset.done;
       if(w==='daangn'){ v=window.prompt('당근비즈니스에서 이 매장의 프로필 번호(주소의 biz_accounts 뒤 숫자)를 적어 주세요. 모르면 비워 두세요.','')||''; }
@@ -673,7 +713,7 @@
     [].forEach.call(document.querySelectorAll('[data-planweek]'),function(b){b.onclick=function(){ if(window.confirm('이 주 기획을 매장 대표님 화면에 보낼까요?')) call({action:'admin_plan_week',store:b.dataset.store,week:b.dataset.planweek},b); };});
     var add=$('add'); if(add) add.onclick=function(){ call({action:'admin_add',name:$('nName').value,dong:$('nDong').value,industry:$('nInd').value},add); };
   }
-  function norm(r){ r.shorts=r.shorts||[]; r.presenters=r.presenters||{}; r.jobs=r.jobs||{wait:0,run:0,done:0,fail:[]}; r.industries=r.industries||[]; r.plans=r.plans||[]; r.works=r.works||[]; (r.stores||[]).forEach(function(s){ s.profile=s.profile||{}; }); r.contents=r.contents||[]; r.publishes=r.publishes||[]; r.sheet=r.sheet||'#'; r.stores.forEach(function(s){s.plan=s.plan||{status:'시작 전'};s.files=s.files||{store:0,face:0,voice:0};s.steps.intro=s.steps.intro||'todo';s.steps.voice=s.steps.voice||'todo';}); return r; }
+  function norm(r){ r.shorts=r.shorts||[]; r.presenters=r.presenters||{}; r.jobs=r.jobs||{wait:0,run:0,done:0,fail:[]}; r.industries=r.industries||[]; r.plans=r.plans||[]; r.mkt=r.mkt||{refs:[],leads:[],kinds:[],steps:[],from:31}; r.works=r.works||[]; (r.stores||[]).forEach(function(s){ s.profile=s.profile||{}; }); r.contents=r.contents||[]; r.publishes=r.publishes||[]; r.sheet=r.sheet||'#'; r.stores.forEach(function(s){s.plan=s.plan||{status:'시작 전'};s.files=s.files||{store:0,face:0,voice:0};s.steps.intro=s.steps.intro||'todo';s.steps.voice=s.steps.voice||'todo';}); return r; }
   var _api=window.lfApi; window.lfApi=function(b){return _api(b).then(function(r){return r&&r.ok&&r.stores?norm(r):r;});};
   var lo=document.createElement('button'); lo.className='btn sm gray'; lo.textContent='로그아웃'; lo.style.marginTop='8px'; lo.onclick=function(){logout(false);}; document.querySelector('.side').appendChild(lo);
   $('reload').onclick=function(){call({action:'admin_state'},$('reload'));};
