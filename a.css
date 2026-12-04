@@ -309,3 +309,4 @@ body:has(>.phone){background:linear-gradient(160deg,#2B64F5,#1437B8 60%,#0B1B5C)
 .dpick .ph{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--s)}
 .dpick b{display:block;font-size:12.5px;margin-top:6px}
 img[src*="daangn.png"],img[src*="naver-blog.png"]{object-fit:contain}
+.scn{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}.scn .sc{display:flex;gap:10px;align-items:flex-start;background:#F7F8FB;border-radius:12px;padding:10px 12px}.scn .sn{flex:none;width:24px;height:24px;border-radius:12px;background:#2F6BFF;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}.scn .sl{display:block;color:#2F6BFF;font-size:12px;font-weight:700;margin:0 0 2px}.scn b{display:block;font-size:15px;line-height:1.45;word-break:keep-all}
