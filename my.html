@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>로컬피드 시작하기</title>
 <link rel="icon" href="icons/logo.svg">
-<link rel="stylesheet" href="a.css?v=1204c">
+<link rel="stylesheet" href="a.css?v=1204d">
 </head>
 <body>
 <div class="phone">
@@ -265,21 +265,21 @@
       if(h){ out+='<h4>'+esc(h[1])+'</h4>'; return; }
       if(l.trim()) out+='<p>'+esc(l)+'</p>'; });
     return (B[0]?'<a href="'+esc(B[0])+'" target="_blank" rel="noopener"><img class="bimg" src="'+esc(B[0])+'" loading="lazy" alt="" style="max-width:200px"></a>':'')+'<h4 style="font-size:18px">'+esc(title||c.title)+'</h4>'+out; }
+  function ttCopy(c,t){ var body=t.replace(/\n\s*장면\s*[:：][\s\S]*$/,'').replace(/^\s*(제목|설명)\s*[:：]\s*/mg,''), tags=(body.match(/#[^\s#]+/g)||[]).join(' '), cap=body.replace(/#[^\s#]+/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+    CPY['c|'+c.id]=cap; CPY['h|'+c.id]=tags; CPY['a|'+c.id]=cap+(tags?'\n\n'+tags:'');
+    return '<div class="cpb"><div class="wh"><b>설명</b><button class="link" data-cpy="c|'+esc(c.id)+'">복사</button></div><p>'+esc(cap)+'</p></div>'+
+      (tags?'<div class="cpb"><div class="wh"><b>해시태그</b><button class="link" data-cpy="h|'+esc(c.id)+'">복사</button></div><p>'+esc(tags)+'</p></div>':'')+
+      '<button class="btn" data-cpy="a|'+esc(c.id)+'" style="margin-top:8px">설명과 해시태그 한 번에 복사</button>'; }
   function chanHtml(c,k){ var t=String(c.text[(CT.filter(function(x){return x[0]===k})[0]||[])[3]]||'');
     if(/^쇼츠/.test(c.form||'')&&(k==='insta'||k==='tiktok')){ var vid=(String(c.shortsVideo||'').match(/\/d\/([\w-]+)/)||[])[1];
-      var vbox=vid?'<div class="svb"><video src="https://drive.google.com/uc?export=download&amp;id='+esc(vid)+'" controls playsinline preload="metadata" data-vfb="'+esc(vid)+'"></video></div>':'<small>영상을 만드는 중이에요. 다 만들어지면 여기서 바로 볼 수 있어요.</small>';
+      var vbox=vid?'<div class="svb"><iframe src="https://drive.google.com/file/d/'+esc(vid)+'/preview" allow="autoplay" allowfullscreen></iframe></div>':'<small>영상을 만드는 중이에요. 다 만들어지면 여기서 바로 볼 수 있어요.</small>';
       if(k==='insta') return '<div class="cprev">'+vbox+'<p>'+esc(t)+'</p></div><small>이 영상이 인스타 릴스로 올라가요.</small>';
-      var body=t.replace(/\n\s*장면\s*[:：][\s\S]*$/,'').replace(/^\s*(제목|설명)\s*[:：]\s*/mg,''), tags=(body.match(/#[^\s#]+/g)||[]).join(' '), cap=body.replace(/#[^\s#]+/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
-      CPY['c|'+c.id]=cap; CPY['h|'+c.id]=tags; CPY['a|'+c.id]=cap+(tags?'\n\n'+tags:'');
-      return '<div class="cprev">'+vbox+(vid?'<a class="link" href="https://drive.google.com/uc?export=download&amp;id='+esc(vid)+'" target="_blank" rel="noopener" style="display:inline-block;margin:0 0 10px">영상 저장하기</a>':'')+
-        '<div class="cpb"><div class="wh"><b>설명</b><button class="link" data-cpy="c|'+esc(c.id)+'">복사</button></div><p>'+esc(cap)+'</p></div>'+
-        (tags?'<div class="cpb"><div class="wh"><b>해시태그</b><button class="link" data-cpy="h|'+esc(c.id)+'">복사</button></div><p>'+esc(tags)+'</p></div>':'')+
-        '<button class="btn" data-cpy="a|'+esc(c.id)+'" style="margin-top:8px">설명과 해시태그 한 번에 복사</button></div>'+
+      return '<div class="cprev">'+vbox+(vid?'<a class="link" href="https://drive.google.com/uc?export=download&amp;id='+esc(vid)+'" target="_blank" rel="noopener" style="display:inline-block;margin:0 0 10px">영상 저장하기</a>':'')+ttCopy(c,t)+'</div>'+
         '<small>틱톡은 대표님이 직접 올려요. ① 위 "영상 저장하기"로 영상을 받고 ② 틱톡 앱 + → 업로드에서 영상을 고른 뒤 ③ 설명 칸에 복사한 글을 붙여 넣고 게시해 주세요. 영상에 음악이 이미 들어 있어요.</small>'; }
     if(k==='insta') return '<div class="cprev">'+(c.media.length?strip(c.media):'<small>카드 이미지는 아직 만드는 중이에요.</small>')+'<p>'+esc(t)+'</p></div><small>카드를 옆으로 넘겨 보는 게시물로 올라가요.</small>';
     if(k==='threads') return '<div class="cprev"><p>'+esc(t)+'</p>'+(c.media.length?strip(c.media):'')+'</div><small>글이 위에, 카드가 아래에 붙어서 올라가요.</small>';
     if(k==='tiktok'){ var body=t.replace(/\n\s*장면\s*[:：][\s\S]*$/,''), tm=body.match(/제목\s*[:：]\s*([^\n]+)/), rest=body.replace(/제목\s*[:：]\s*[^\n]+\n?/,'').replace(/^\s*설명\s*[:：]\s*/m,'').trim();
-      return '<div class="cprev">'+(window.lfCards&&lfCards.ttScenes&&lfCards.ttScenes(t).length>=3?pvBox('tt|'+c.id,'tt',c.id,230):'')+(tm?'<h4>'+esc(tm[1])+'</h4>':'')+'<p>'+esc(rest)+'</p></div><small>위 장면이 차례로 넘어가는 세로 영상으로 만들어져요. 음악은 올릴 때 틱톡에서 골라요.</small>'; }
+      return '<div class="cprev">'+(window.lfCards&&lfCards.ttScenes&&lfCards.ttScenes(t).length>=3?pvBox('tt|'+c.id,'tt',c.id,230):'')+ttCopy(c,t)+'</div><small>위 장면이 차례로 넘어가는 세로 영상으로 만들어져요. 틱톡에 올릴 때 설명 칸에 위 글을 복사해 붙여 넣고, 음악은 틱톡에서 골라요.</small>'; }
     if(k==='daangn'){ var P=window.lfCards&&lfCards.daangn?lfCards.daangn(t,c.title):{title:c.title,body:t};
       return '<div class="cprev">'+(c.dgMedia?'<img class="bimg" src="'+esc(c.dgMedia)+'" loading="lazy" alt="" style="max-width:260px">':'')+'<h4>'+esc(P.title)+'</h4><p>'+esc(P.body)+'</p></div><small>당근 비즈프로필 소식으로 올라가요. 맨 앞 사진이 위 배너예요.</small>'; }
     if(k==='blog') return '<div class="cprev'+(WFULL[c.id]?'':' clip')+'">'+blogHtml(c)+'</div><div class="acts2"><button class="link" data-wfull="'+esc(c.id)+'">'+(WFULL[c.id]?'접기':'글 전체 보기')+'</button><button class="link" data-copyw="'+esc(c.id)+'">글 복사</button></div><small>블로그는 대표님이 직접 올려요. 글을 복사해 붙이고, 그림은 눌러서 저장한 뒤 같은 자리에 넣어 주세요.</small>';
@@ -390,7 +390,6 @@
     fillPreviews();
     [].forEach.call(document.querySelectorAll('details.pl'),function(d){ d.addEventListener('toggle',function(){ if(d.open) fillPreviews(); }); });
     [].forEach.call(document.querySelectorAll('[data-cpy]'),function(b){b.onclick=function(ev){ ev.preventDefault(); var t=CPY[b.dataset.cpy]||'', o=b.textContent; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='복사했어요'; setTimeout(function(){b.textContent=o;},1800);},function(){window.prompt('아래 글을 복사해 주세요',t);}); };});
-    [].forEach.call(document.querySelectorAll('video[data-vfb]'),function(v){ v.onerror=function(){ var id=v.dataset.vfb, w=v.parentNode; if(w) w.innerHTML='<iframe src="https://drive.google.com/file/d/'+id+'/preview" allow="autoplay" allowfullscreen></iframe>'; }; });
     [].forEach.call(document.querySelectorAll('[data-copyw]'),function(b){b.onclick=function(ev){ ev.preventDefault(); var c=(S.works||[]).filter(function(x){return x.id===b.dataset.copyw})[0]; if(!c) return; var t=c.text['블로그 글']; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='복사했어요';},function(){window.prompt('아래 글을 복사해 주세요',t);}); };});
     var wk=document.getElementById('wkB'); if(wk) wk.onclick=function(){ var M=document.getElementById('wkM'); wk.disabled=true; lfApi({action:'owner_save',store:store,key:key,field:'weeknote',value:document.getElementById('wkN').value}).then(function(r){ if(!r.ok) throw new Error(r.error); S=norm(r); render(); var m2=document.getElementById('wkM'); if(m2){ m2.style.color='var(--ok)'; m2.textContent='저장했어요. 이번 주 글에 넣을게요.'; } }).catch(function(e){ M.textContent=e.message; wk.disabled=false; }); };
     [].forEach.call(document.querySelectorAll('[data-copyp]'),function(b){b.onclick=function(ev){ ev.preventDefault(); var t=(S.profile||{})[b.dataset.copyp]||''; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='복사했어요';},function(){window.prompt('아래 글을 복사해 주세요',t);}); };});
