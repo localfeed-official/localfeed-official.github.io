@@ -215,7 +215,7 @@
     var c=D.contents.filter(function(x){return x.store===s.code}).length; if(!c) return ['기획 만들 차례','warn'];
     return ['콘텐츠 '+c+'개','ok'];
   }
-  var SV='1204b', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
+  var SV='1204c', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
   var PK=[['인스타 이름',30,'인스타 → 프로필 편집 → 이름'],['인스타 소개',150,'인스타 → 프로필 편집 → 소개'],['스레드 소개',150,'스레드 → 프로필 편집 → 소개'],['틱톡 이름',30,'틱톡 → 프로필 편집 → 이름'],['틱톡 소개',80,'틱톡 → 프로필 편집 → 소개'],['당근 소개',200,'당근비즈니스 → 비즈프로필 → 소개'],['당근 단골 혜택',40,'당근비즈니스 → 비즈프로필 → 업체 정보 → 단골 혜택'],['블로그 소개',200,'네이버 블로그 → 관리 → 블로그 정보 → 소개글']];
   // 이번 주 일정: 날짜별로 어느 매장의 무엇이 올라가는지
   function refsHtml(s){ var R=REFS[s.code];
@@ -386,10 +386,10 @@
   function shDay(x){ var c=shWork(x); if(!c||!c.date) return ''; var p=c.date.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]); return (+p[1])+'/'+(+p[2])+' '+'일월화수목금토'[d.getDay()]; }
   function shHint(x){ var n=shStep(x), c=shWork(x);
     if(x.run) return x.run==='pics'?'장면 그림 만드는 중 (1~3분)':'영상 만드는 중 (3~10분)';
-    return ['대본을 읽고 "좋아요, 스토리보드 그리기"를 눌러 주세요.','글자 스토리보드를 보고 "실제 장면 그림 만들기"를 눌러 주세요.','장면 그림을 보고, 고칠 곳은 고치고 "이 스토리보드로 확정"을 눌러 주세요.','"영상 만들기"를 눌러 주세요.','배경음악을 고르고 "자막·그림 넣기"를 눌러 주세요.',c?'영상과 글(인스타·틱톡)을 보고 "확정"을 눌러 주세요.':'틱톡·인스타에 올린 뒤 "올렸어요"를 눌러 주세요.',c?(c.date?shDay(x)+' 11시에 인스타 릴스와 틱톡(초안)으로 올라가요.':'예정일에 올라가요.'):'',c&&/^게시 실패/.test(c.status)?'올리기에 실패했어요. "지금 올리기"를 다시 눌러 주세요.':'다 올렸어요.'][n]||''; }
+    return ['대본을 읽고 "좋아요, 스토리보드 그리기"를 눌러 주세요.','글자 스토리보드를 보고 "실제 장면 그림 만들기"를 눌러 주세요.','장면 그림을 보고, 고칠 곳은 고치고 "이 스토리보드로 확정"을 눌러 주세요.','"영상 만들기"를 눌러 주세요.','배경음악을 고르고 "자막·그림 넣기"를 눌러 주세요.',c?(/^매장 확인/.test(c.status)?'매장 대표님이 영상을 보고 좋아요를 누르면 예정일에 올라가요.':'영상과 글(인스타·틱톡)을 보고 "매장에 보내기"를 눌러 주세요. 대표님이 좋아요를 눌러야 올라가요.'):'틱톡·인스타에 올린 뒤 "올렸어요"를 눌러 주세요.',c?(c.date?shDay(x)+' 11시에 인스타 릴스와 틱톡(초안)으로 올라가요.':'예정일에 올라가요.'):'',c&&/^게시 실패/.test(c.status)?'올리기에 실패했어요. "지금 올리기"를 다시 눌러 주세요.':'다 올렸어요.'][n]||''; }
   function shBar(x){ var n=shStep(x); return '<div class="shst">'+SHSTEPS.map(function(t,i){return '<span class="'+(i<n?'done':i===n?'now':'')+'">'+(i<n?'✓ ':'')+t+'</span>';}).join('')+'</div>'; }
   function shQuick(x){ var c=shWork(x), n=shStep(x); if(!c) return '';
-    return (n===5&&/^(대표님 확인|수정|매장 확인)/.test(c.status)?'<button class="btn sm" data-wdo="ok" data-id="'+esc(c.id)+'">확정 · 예정일에 올리기</button>':'')+(n===6?'<button class="btn sm gray" data-pubnow="'+esc(c.id)+'">지금 올리기</button>':'')+'<button class="btn sm gray" data-open="'+esc(c.store)+'" data-go="work" data-wopen="'+esc(c.id)+'">글 보기</button>'; }
+    return (n===5&&/^(대표님 확인|수정)/.test(c.status)?'<button class="btn sm" data-wdo="send" data-id="'+esc(c.id)+'">매장에 보내기 (대표님 확인 받기)</button>'+(ownStore(c.store)?'<button class="btn sm gray" data-wdo="ok" data-id="'+esc(c.id)+'">바로 확정</button>':''):'')+(n===5&&/^매장 확인/.test(c.status)?'<span class="chip warn">매장 좋아요 기다리는 중</span>':'')+(n===6?'<button class="btn sm gray" data-pubnow="'+esc(c.id)+'">지금 올리기</button>':'')+'<button class="btn sm gray" data-open="'+esc(c.store)+'" data-go="work" data-wopen="'+esc(c.id)+'">글 보기</button>'; }
   function shCard(x,open,item){ var c=shWork(x), n=shStep(x), o=SHOPEN[x.id]===undefined?open:SHOPEN[x.id];
     return '<details class="pl shc" data-shid="'+esc(x.id)+'"'+(o?' open':'')+'><summary><span class="pf">'+(c?esc(shDay(x))+' · 쇼츠':'따로 만드는 쇼츠')+'</span><b>'+esc(x.title||x.note.split('\n')[0]||'쇼츠')+'</b><span class="ps"><span class="chip '+(n>=6?'ok':x.run?'warn':'soft')+'">'+(n>=7?'게시 완료':esc(SHSTEPS[n])+(x.run?' 중':' 차례'))+'</span></span>'+shBar(x)+'<small class="shh">'+esc(shHint(x))+'</small></summary>'+(c?'<div class="acts" style="margin:4px 0 8px">'+shQuick(x)+'</div>':'')+item(x)+'</details>'; }
   function shTodo(s){ var L=(D.shorts||[]).filter(function(x){return x.store===s.code&&x.cid&&shStep(x)<7;}).sort(function(a,b){ var A=(shWork(a)||{}).date||'9', B=(shWork(b)||{}).date||'9'; return A<B?-1:A>B?1:0; }); if(!L.length) return '';
