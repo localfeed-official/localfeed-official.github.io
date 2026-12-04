@@ -215,7 +215,7 @@
     var c=D.contents.filter(function(x){return x.store===s.code}).length; if(!c) return ['기획 만들 차례','warn'];
     return ['콘텐츠 '+c+'개','ok'];
   }
-  var SV='1204a', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
+  var SV='1204b', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
   var PK=[['인스타 이름',30,'인스타 → 프로필 편집 → 이름'],['인스타 소개',150,'인스타 → 프로필 편집 → 소개'],['스레드 소개',150,'스레드 → 프로필 편집 → 소개'],['틱톡 이름',30,'틱톡 → 프로필 편집 → 이름'],['틱톡 소개',80,'틱톡 → 프로필 편집 → 소개'],['당근 소개',200,'당근비즈니스 → 비즈프로필 → 소개'],['당근 단골 혜택',40,'당근비즈니스 → 비즈프로필 → 업체 정보 → 단골 혜택'],['블로그 소개',200,'네이버 블로그 → 관리 → 블로그 정보 → 소개글']];
   // 이번 주 일정: 날짜별로 어느 매장의 무엇이 올라가는지
   function refsHtml(s){ var R=REFS[s.code];
@@ -420,6 +420,15 @@
       (wdone.length||done.length?'<details class="more"><summary>올린 쇼츠 '+(wdone.length+done.length)+'건</summary>'+wdone.concat(done).map(function(x){return shCard(x,false,item);}).join('')+'</details>':'')+
       '<details class="more" data-shprep="'+esc(s.code)+'"'+(w.state!=='ready'||SHOPEN['prep:'+s.code]?' open':'')+'><summary>준비: 출연자'+(w.state==='ready'?' (정해짐)':' (먼저 정해 주세요)')+' · 참고 영상 '+rec.length+'건</summary>'+whoHtml(s)+
       '<div class="acts" style="margin:10px 0"><button class="btn sm gray" data-sh="add" data-store="'+esc(s.code)+'">참고 영상 주소 넣기</button></div>'+(rec.length?rec.map(item).join(''):'<p class="empty" style="text-align:left">추천 참고 영상이 없어요. 기획에서 만든 쇼츠는 참고 영상 없이도 만들어져요.</p>')+'</details></div>'; }
+  var STY={}, KEEPP=null;   // 기획 줄 → 추천받은 스타일 3개
+  function styleBox(p){ var L=STY[p.row];
+    var head='<div class="box" style="margin:10px 0;padding:14px;background:#F7F8FB"><div class="hd" style="margin:0"><div><b>편집 스타일 고르기</b><br><small>최근 넉 달 안에 반응 좋았던 영상 레퍼런스에서 서로 다른 스타일 3개를 골라 드려요. 하나를 고르면 장별 문구와 근거 영상이 그 스타일로 바뀌어요.</small></div><button class="btn sm" data-styles="'+p.row+'">'+(L?'다시 추천받기':'스타일 3개 추천받기')+'</button></div>';
+    if(!L) return head+'</div>';
+    return head+'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px">'+L.map(function(o,i){
+      return '<div style="background:#fff;border:1px solid #E5E8EE;border-radius:12px;padding:12px"><b style="font-size:16px">'+(i+1)+'. '+esc(o.name)+'</b><p style="margin:6px 0">'+esc(o.look)+'</p>'+
+        '<small><b>첫 1초</b> '+esc(o.hook)+'<br><b>컷</b> '+esc(o.cut)+'<br><b>자막·그래픽</b> '+esc(o.text)+'<br><b>소리</b> '+esc(o.sound)+'<br><b>왜 맞나</b> '+esc(o.fit)+'</small>'+
+        (o.url?'<p style="margin:8px 0 0"><a class="link" target="_blank" rel="noopener noreferrer" href="'+esc(o.url)+'">근거 영상 보기</a> <small>'+esc(o.ch||'')+(o.age>=0?' · '+o.age+'일 전':' · 날짜 모름')+(o.views?' · 조회 '+Number(o.views).toLocaleString():'')+'</small></p>':'')+
+        '<div class="acts" style="margin-top:8px;justify-content:flex-start"><button class="btn sm" data-stpick="'+p.row+'" data-i="'+i+'">이 스타일로 기획 다시 짜기</button></div></div>'; }).join('')+'</div></div>'; }
   var editRow=null;
   function pchip(p){ var s=/^(확인|보냄)/.test(p.admin); return (s?'<span class="chip soft">매장에 보냄</span>':'<span class="chip">아직 안 보냄</span>')+' '+(/^(좋아요|수정 반영)/.test(p.owner)?(function(){ var made=(D.works||[]).some(function(c){ return c.store===p.store&&c.week===p.week&&String(c.order)===String(p.order); }), t=/^좋아요/.test(p.owner)?'매장 좋아요':'매장 수정 반영함';
       return made?'<span class="chip ok">'+t+' · 글 만들었어요</span>':'<span class="chip ok">'+t+'</span> <button class="btn sm" data-make="'+p.row+'" style="vertical-align:middle">글 만들기</button>'; })():/^수정/.test(p.owner)?'<span class="chip bad">매장 수정 요청</span>':s?'<span class="chip warn">매장 확인 기다림</span>':''); }
@@ -431,12 +440,13 @@
       (R.length?'':'<div class="caution" style="margin:8px 0">채널별 기획이 없어요(예전 방식으로 만든 기획). "말로 고쳐 달라고 하기"에 "채널별 기획 채워 줘"라고 적으면 채워요.</div>'); }
   function ownStore(code){ return (D.shortsStores||'').split(/[\s,]+/).indexOf(code)>=0; }
   function pitem(p){ var s=/^(확인|보냄)/.test(p.admin);
-    return '<details class="pl" data-k="p'+p.row+'"'+(editRow===p.row?' open':'')+'><summary><span class="pf">'+esc(p.form)+(isMkt(p)?' · 모집':'')+'</span><b>'+esc(p.topic)+'</b><span class="ps">'+pchip(p)+'</span></summary>'+chanPlan(p)+
+    return '<details class="pl" data-k="p'+p.row+'"'+(editRow===p.row||KEEPP===p.row?' open':'')+'><summary><span class="pf">'+esc(p.form)+(isMkt(p)?' · 모집':'')+'</span><b>'+esc(p.topic)+'</b><span class="ps">'+pchip(p)+'</span></summary>'+chanPlan(p)+
       (p.note?'<div class="caution" style="margin:8px 0"><b>매장 대표님 한 줄</b> '+esc(p.note)+'</div>':'')+
       (p.basis?'<small><b>참고한 구조</b> '+esc(p.basis)+'</small>':'')+(p.urls?'<small><b>근거</b> '+p.urls.split(/\s*,\s*/).map(function(u,i){return /^https:\/\//.test(u)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">글 '+(i+1)+'</a>':'';}).join(' · ')+'</small>':'')+(p.memo?'<small><b>메모</b> '+esc(p.memo)+'</small>':'')+
       (editRow===p.row?'<div style="margin-top:10px"><label class="fld"><span>주제</span><input class="in" id="eT" value="'+esc(p.topic)+'"></label><label class="fld"><span>장별 문구 (한 줄에 한 장)</span><textarea class="in" id="eP" style="min-height:170px">'+esc(p.pages.split(' / ').join('\n'))+'</textarea></label><label class="fld"><span>채널 기획 (한 줄에 한 채널, "당근: …" 꼴)</span><textarea class="in" id="eC" style="min-height:110px">'+esc(p.chans||'')+'</textarea></label><div class="acts"><button class="btn sm" data-plansave="'+p.row+'">저장</button><button class="btn sm gray" data-planedit="0">취소</button></div></div>':'')+
       (function(){ var w=(D.works||[]).filter(function(c){ return c.store===p.store&&c.week===p.week&&String(c.order)===String(p.order); })[0]; if(!w||!/^(좋아요|수정 반영)/.test(p.owner)||/^게시 완료/.test(w.status)) return ''; var sh=/^쇼츠/.test(p.form)&&ownStore(p.store);
         return '<div class="caution" style="margin:8px 0">이 기획으로 만든 '+(sh?'대본':'글')+'이 이미 있어요. 기획을 고쳤다면 아래 버튼으로 다시 써 주세요.</div><div class="acts"><button class="btn sm" data-remake="'+esc(w.id)+'"'+(sh?' data-shre="1"':'')+'>이 기획으로 '+(sh?'대본':'글')+' 다시 쓰기</button></div>'; })()+
+      (/^쇼츠/.test(p.form)?styleBox(p):'')+
       '<div class="acts" style="margin-top:10px"><button class="btn sm gray" data-planrev="'+p.row+'">말로 고쳐 달라고 하기</button><button class="btn sm gray" data-planedit="'+p.row+'">직접 고치기</button>'+(/^수정 요청/.test(p.owner)?'<button class="btn sm" data-planrev="'+p.row+'" data-auto="1">매장 말대로 고치기</button>':s?'<button class="btn sm gray" data-plan="hold" data-row="'+p.row+'">보낸 것 거두기</button>':'<button class="btn sm sec" data-plan="send" data-row="'+p.row+'">이것만 보내기</button>')+'</div></details>'; }
   function pgroups(list,withStore){ if(!list.length) return '<div class="box"><h2>기획</h2><p class="empty">아직 기획이 없습니다. 조사가 끝난 매장이 있으면 Claude에게 "○○ 매장 기획 잡아 줘"라고 말해 주세요.</p></div>'.replace(/조사가 끝난[^<]*/,'조사가 끝난 매장은 대시보드나 매장 화면에서 "기획 만들기"를 누르면 됩니다.');
     var g={},order=[]; list.forEach(function(p){var k=p.store+'|'+p.week; if(!g[k]){g[k]=[];order.push(k);} g[k].push(p);});
@@ -563,6 +573,10 @@
     [].forEach.call(document.querySelectorAll('[data-plan]'),function(b){b.onclick=function(){ if(b.dataset.plan==='hold'&&!window.confirm('매장 화면에서 이 기획을 내릴까요?')) return; call({action:'admin_plan',row:b.dataset.row,what:b.dataset.plan},b); };});
     [].forEach.call(document.querySelectorAll('[data-planmake]'),function(b){b.onclick=function(){ var own=ownStore(b.dataset.planmake); if(!window.confirm('이 매장의 다음 주 기획 '+(own?'10건(카드뉴스 매일 7 + 쇼츠 3)':'6건')+'을 만들까요? 서버가 뒤에서 만들어요(1~3분). 창을 닫아도 계속돼요.')) return; b.disabled=true; b.textContent='맡기는 중…'; queue('plan_make',[{store:b.dataset.planmake,value:b.dataset.week||''}],'기획 만들기').catch(function(e){ say(e.message); b.disabled=false; b.textContent='기획 만들기'; }); };});
     [].forEach.call(document.querySelectorAll('[data-planrev]'),function(b){b.onclick=function(){ var ask=''; if(!b.dataset.auto){ ask=window.prompt((b.dataset.ch?'['+b.dataset.ch+'] 기획만 고쳐요. ':'')+'어떻게 고칠까요? 말하듯 적어 주세요.\n예: '+(b.dataset.ch==='당근'?'제목에 3주 무료가 보이게 해 줘':'3번째 장을 가격 이야기 말고 예약 방법으로 바꿔 줘'),''); if(!ask) return; if(b.dataset.ch) ask='['+b.dataset.ch+'만] '+ask; } else if(!window.confirm('매장 대표님이 남긴 말대로 고칠까요? 고치면 다시 묻지 않고 바로 글 만들기 차례가 돼요. 마음에 안 들면 직접 고치기로 다듬어 주세요.')) return; call({action:'admin_plan_revise',row:b.dataset.planrev,ask:ask},b); b.textContent='고치는 중…'; };});
+    [].forEach.call(document.querySelectorAll('[data-styles]'),function(b){ b.onclick=function(e){ if(e){e.preventDefault();e.stopPropagation();} var r=b.dataset.styles; if(!window.confirm('이 쇼츠에 어울리는 편집 스타일 3개를 추천받을까요? 30초쯤 걸리고 작성 비용이 조금 들어요. 기획은 고르기 전까지 바뀌지 않아요.')) return; b.disabled=true; b.textContent='찾는 중…'; KEEPP=+r;
+      _api({action:'admin_styles',k:K,row:r}).then(function(x){ if(!x.ok) throw new Error(x.error); STY[r]=x.styles; render(); if(!x.fresh) say('최근 넉 달 안 날짜가 있는 영상 레퍼런스가 없어서 예전 것도 섞였어요. 다음 월요일 수집부터는 올린 날짜가 같이 저장돼요.'); })
+        .catch(function(e){ if(/^LOGIN/.test(e.message)) return logout(true); b.disabled=false; b.textContent='스타일 3개 추천받기'; say('스타일 추천: '+e.message); }); }; });
+    [].forEach.call(document.querySelectorAll('[data-stpick]'),function(b){ b.onclick=function(){ var r=b.dataset.stpick, o=(STY[r]||[])[+b.dataset.i]; if(!o||!window.confirm('"'+o.name+'" 스타일로 이 쇼츠 기획을 다시 짤까요? 주제는 그대로고 장별 문구와 근거 영상이 바뀌어요.')) return; KEEPP=+r; delete STY[r]; call({action:'admin_style_pick',row:r,i:b.dataset.i},b); b.textContent='다시 짜는 중…'; }; });
     [].forEach.call(document.querySelectorAll('[data-planedit]'),function(b){b.onclick=function(){ editRow=+b.dataset.planedit||null; render(); };});
     [].forEach.call(document.querySelectorAll('[data-plansave]'),function(b){b.onclick=function(){ var r=b.dataset.plansave; editRow=null; call({action:'admin_plan_edit',row:r,topic:$('eT').value,pages:$('eP').value,chans:$('eC').value},b); };});
     [].forEach.call(document.querySelectorAll('details[data-wid]'),function(d){d.addEventListener('toggle',function(){ if(d.open) openW=d.dataset.wid; else if(openW===d.dataset.wid) openW=null; });});
