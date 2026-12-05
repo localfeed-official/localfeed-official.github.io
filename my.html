@@ -255,7 +255,7 @@
   // 완성본: 로컬피드가 보낸 글과 이미지를 보고 좋아요 / 고쳐 주세요
   var fixW=null, CHS=[['인스타 캡션','인스타그램'],['스레드 글','스레드'],['당근 글','당근'],['틱톡 제목·설명','틱톡'],['블로그 글','네이버 블로그']];
   // 채널마다 실제로 올라갈 모습에 가깝게 보여 준다. 한 번에 한 채널만 펼친다.
-  var CPY={}, OPENW='', WTAB={}, WFULL={}, PV={}, CT=[['insta','인스타그램','instagram.png','인스타 캡션'],['threads','스레드','threads.svg','스레드 글'],['tiktok','틱톡','tiktok.svg','틱톡 제목·설명'],['daangn','당근','daangn.png','당근 글'],['blog','블로그','naver-blog.png','블로그 글']];
+  var CPY={}, DONE=function(id){ try{ return localStorage.getItem('lfdone_'+id)==='1'; }catch(e){ return false; } }, OPENW='', WTAB={}, WFULL={}, PV={}, CT=[['insta','인스타그램','instagram.png','인스타 캡션'],['threads','스레드','threads.svg','스레드 글'],['tiktok','틱톡','tiktok.svg','틱톡 제목·설명'],['daangn','당근','daangn.png','당근 글'],['blog','블로그','naver-blog.png','블로그 글']];
   function strip(u){ return '<div class="wm">'+u.map(function(x){return /\.mp4($|\?)/.test(x)?'<video src="'+esc(x)+'" controls preload="none"></video>':'<a href="'+esc(x)+'" target="_blank" rel="noopener"><img src="'+esc(x)+'" loading="lazy" alt=""></a>';}).join('')+'</div>'; }
   function pvBox(key,kind,arg,h){ return PV[key]?'<div class="wm">'+PV[key].map(function(u){return '<img src="'+u+'" alt="" style="height:'+h+'px">';}).join('')+'</div>':'<div class="wm" data-pv="'+esc(key)+'" data-kind="'+kind+'" data-arg="'+esc(arg)+'"><small style="color:var(--s);padding:8px 0">미리보기를 그리는 중…</small></div>'; }
   function blogHtml(c){ var t=String(c.text['블로그 글']||''), B=c.blogMedia||[], out='', title='';
@@ -284,14 +284,15 @@
       return '<div class="cprev">'+(c.dgMedia?'<img class="bimg" src="'+esc(c.dgMedia)+'" loading="lazy" alt="" style="max-width:260px">':'')+'<h4>'+esc(P.title)+'</h4><p>'+esc(P.body)+'</p></div><small>당근 비즈프로필 소식으로 올라가요. 맨 앞 사진이 위 배너예요.</small>'; }
     if(k==='blog') return '<div class="cprev'+(WFULL[c.id]?'':' clip')+'">'+blogHtml(c)+'</div><div class="acts2"><button class="link" data-wfull="'+esc(c.id)+'">'+(WFULL[c.id]?'접기':'글 전체 보기')+'</button><button class="link" data-copyw="'+esc(c.id)+'">글 복사</button></div><small>블로그는 대표님이 직접 올려요. 글을 복사해 붙이고, 그림은 눌러서 저장한 뒤 같은 자리에 넣어 주세요.</small>';
     return ''; }
-  function workItem(c,open){ var okd=/^확정|^게시/.test(c.status), fx=/^수정/.test(c.status), d=String(c.date).split('-'), wait=/^매장 확인/.test(c.status);
-    var tabs=CT.filter(function(x){return c.text[x[3]];}), cur=WTAB[c.id]&&tabs.some(function(x){return x[0]===WTAB[c.id]})?WTAB[c.id]:(tabs[0]||[])[0];
-    return '<details class="pl"'+(open?' open':'')+'><summary><span class="pf">'+(+d[1])+'월 '+(+d[2])+'일에 올라가요</span><b>'+esc(c.title)+'</b><span class="ps">'+(/^게시 완료/.test(c.status)?'<span class="chip ok">올라갔어요</span>':okd?'<span class="chip ok">좋아요</span>':fx?'<span class="chip warn">고치는 중</span>':'<span class="chip soft">확인 전</span>')+'</span></summary>'+
+  function workItem(c,open,only){ var okd=/^확정|^게시/.test(c.status), fx=/^수정/.test(c.status), d=String(c.date).split('-'), wait=/^매장 확인/.test(c.status);
+    var tabs=CT.filter(function(x){return c.text[x[3]]&&(!only||only.indexOf(x[0])>=0);}), cur=WTAB[c.id]&&tabs.some(function(x){return x[0]===WTAB[c.id]})?WTAB[c.id]:(tabs[0]||[])[0];
+    return '<details class="pl"'+(open?' open':'')+'><summary><span class="pf">'+(+d[1])+'월 '+(+d[2])+'일에 올라가요</span><b>'+esc(c.title)+'</b><span class="ps">'+(only?(DONE(c.id)?'<span class="chip ok">다 올렸어요</span>':'<span class="chip warn">올려 주세요</span>'):/^게시 완료/.test(c.status)?'<span class="chip ok">올라갔어요</span>':okd?'<span class="chip ok">좋아요</span>':fx?'<span class="chip warn">고치는 중</span>':'<span class="chip soft">확인 전</span>')+'</span></summary>'+
       '<small style="margin:8px 0 0">채널을 눌러 가며 올라갈 모습을 봐 주세요. 채널마다 글과 그림이 달라요.</small>'+
       '<div class="ctabs">'+tabs.map(function(x){return '<button class="ctab'+(x[0]===cur?' on':'')+'" data-wtab="'+esc(c.id)+'|'+x[0]+'"><img src="icons/'+x[2]+'" alt="">'+x[1]+'</button>';}).join('')+'</div>'+
       (cur?chanHtml(c,cur):'')+
       (fx&&c.ownerMemo?'<small>보내신 말: '+esc(c.ownerMemo)+'</small>':'')+
       (fixW===c.id?'<textarea class="in" id="fixWT" placeholder="예: 당근 글이 너무 길어요. 틱톡 첫 장면을 바꿔 주세요" style="min-height:76px;margin-top:8px"></textarea><p class="msg" id="fixWM"></p><div class="stack"><button class="btn" data-wfixgo="'+esc(c.id)+'">이렇게 고쳐 주세요</button><button class="btn gray" data-wfixno="1">취소</button></div>'
+        :only?'<div class="stack" style="margin-top:12px"><button class="btn'+(DONE(c.id)?' gray':'')+'" data-wdone="'+esc(c.id)+'">'+(DONE(c.id)?'아직 안 올렸어요':'다 올렸어요')+'</button></div>'
         :wait?'<div class="stack" style="margin-top:12px"><button class="btn" data-wok="'+esc(c.id)+'">좋아요, 올려 주세요</button><button class="btn gray" data-wfix="'+esc(c.id)+'">고쳐 주세요</button></div>':'')+
       '</details>'; }
   // 미리보기 그림: 기획의 장별 문구는 카드로, 틱톡 장면은 세로 화면으로 그려서 작은 그림으로 바꿔 둔다
@@ -304,8 +305,10 @@
       job.then(function(U){ if(!U.length){ el.innerHTML=''; return; } PV[key]=U; el.innerHTML=U.map(function(u){return '<img src="'+u+'" alt="" style="height:'+(kind==='tt'?230:190)+'px">';}).join(''); }).catch(function(){ el.innerHTML=''; }); }); }
   function worksCard(){
     var W=(S.works||[]).slice().reverse(); if(!W.length) return '';
+    var posted=W.filter(function(c){return /^게시/.test(c.status)}), W=W.filter(function(c){return !/^게시/.test(c.status)});
     var wait=W.filter(function(c){return /^매장 확인/.test(c.status)}), rest=W.filter(function(c){return !/^매장 확인/.test(c.status)});
-    var html='';
+    var html='', mine=posted.filter(function(c){return c.text['틱톡 제목·설명']||c.text['블로그 글'];}).sort(function(a,b){return (DONE(a.id)?1:0)-(DONE(b.id)?1:0);}), left=mine.filter(function(c){return !DONE(c.id);}).length;
+    if(mine.length) html+='<'+(left?'div':'details')+' class="card'+(left?'':' fold')+'">'+(left?'<b style="font-size:17px">대표님이 올려 주실 글 '+left+'건</b><small style="display:block;color:var(--s);font-size:13px;margin:4px 0 6px">인스타·스레드는 올라갔어요. 틱톡과 블로그는 아래 글을 복사해서 직접 올려 주세요.</small>':'<summary><span><b>직접 올린 글 '+mine.length+'건</b><small>틱톡·블로그 글을 다시 복사할 수 있어요</small></span><em>보기</em></summary>')+mine.map(function(c,i){return workItem(c,OPENW?OPENW===c.id:(left&&i===0),['tiktok','blog']);}).join('')+'</'+(left?'div':'details')+'>';
     if(wait.length) html+='<div class="card"><b style="font-size:17px">올라갈 글을 봐 주세요</b><small style="display:block;color:var(--s);font-size:13px;margin:4px 0 6px">'+wait.length+'건 · 좋아요를 누른 것만 올라가요</small>'+wait.map(function(c,i){return workItem(c,OPENW?OPENW===c.id:(i===0||fixW===c.id));}).join('')+'</div>';
     var M=(S.making||[]); if(M.length) html+='<div class="card"><b style="font-size:17px">만들고 있는 쇼츠 '+M.length+'건</b><small style="display:block;color:var(--s);font-size:13px;margin:4px 0 6px">영상이 완성되면 여기서 먼저 보여 드려요. 좋아요를 눌러 주셔야 올라가요.</small>'+M.map(function(m){ var d=String(m.date||'').split('-');
         return '<div class="mk"><small class="md">'+(d.length===3?(+d[1])+'월 '+(+d[2])+'일에 올라갈 예정':'')+'</small><b>'+esc(m.title||'쇼츠')+'</b><div class="mst">'+(m.steps||[]).map(function(t,i){ return '<span class="'+(i<m.step?'done':i===m.step?'now':'')+'">'+(i<m.step?'✓ ':'')+esc(t)+'</span>'; }).join('')+'</div><small class="mh">'+esc(['대본을 쓰고 있어요','장면 그림을 그리고 있어요','영상을 만들고 있어요','로컬피드가 마지막으로 점검하고 있어요','대표님 확인 차례예요'][m.step]||'')+'</small></div>'; }).join('')+'</div>';
@@ -389,6 +392,7 @@
     [].forEach.call(document.querySelectorAll('[data-wfull]'),function(b){b.onclick=function(ev){ ev.preventDefault(); WFULL[b.dataset.wfull]=!WFULL[b.dataset.wfull]; OPENW=b.dataset.wfull; render(); };});
     fillPreviews();
     [].forEach.call(document.querySelectorAll('details.pl'),function(d){ d.addEventListener('toggle',function(){ if(d.open) fillPreviews(); }); });
+    [].forEach.call(document.querySelectorAll('[data-wdone]'),function(b){b.onclick=function(ev){ ev.preventDefault(); var id=b.dataset.wdone; try{ if(DONE(id)) localStorage.removeItem('lfdone_'+id); else localStorage.setItem('lfdone_'+id,'1'); }catch(e){} OPENW=''; render(); };});
     [].forEach.call(document.querySelectorAll('[data-cpy]'),function(b){b.onclick=function(ev){ ev.preventDefault(); var t=CPY[b.dataset.cpy]||'', o=b.textContent; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='복사했어요'; setTimeout(function(){b.textContent=o;},1800);},function(){window.prompt('아래 글을 복사해 주세요',t);}); };});
     [].forEach.call(document.querySelectorAll('[data-copyw]'),function(b){b.onclick=function(ev){ ev.preventDefault(); var c=(S.works||[]).filter(function(x){return x.id===b.dataset.copyw})[0]; if(!c) return; var t=c.text['블로그 글']; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='복사했어요';},function(){window.prompt('아래 글을 복사해 주세요',t);}); };});
     var wk=document.getElementById('wkB'); if(wk) wk.onclick=function(){ var M=document.getElementById('wkM'); wk.disabled=true; lfApi({action:'owner_save',store:store,key:key,field:'weeknote',value:document.getElementById('wkN').value}).then(function(r){ if(!r.ok) throw new Error(r.error); S=norm(r); render(); var m2=document.getElementById('wkM'); if(m2){ m2.style.color='var(--ok)'; m2.textContent='저장했어요. 이번 주 글에 넣을게요.'; } }).catch(function(e){ M.textContent=e.message; wk.disabled=false; }); };
