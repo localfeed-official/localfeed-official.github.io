@@ -286,8 +286,8 @@
     return ''; }
   function workItem(c,open,only){ var okd=/^확정|^게시/.test(c.status), fx=/^수정/.test(c.status), d=String(c.date).split('-'), wait=/^매장 확인/.test(c.status);
     var tabs=CT.filter(function(x){return c.text[x[3]]&&(!only||only.indexOf(x[0])>=0);}), cur=WTAB[c.id]&&tabs.some(function(x){return x[0]===WTAB[c.id]})?WTAB[c.id]:(tabs[0]||[])[0];
-    return '<details class="pl"'+(open?' open':'')+'><summary><span class="pf">'+(+d[1])+'월 '+(+d[2])+'일에 올라가요</span><b>'+esc(c.title)+'</b><span class="ps">'+(only?(DONE(c.id)?'<span class="chip ok">다 올렸어요</span>':'<span class="chip warn">올려 주세요</span>'):/^게시 완료/.test(c.status)?'<span class="chip ok">올라갔어요</span>':okd?'<span class="chip ok">좋아요</span>':fx?'<span class="chip warn">고치는 중</span>':'<span class="chip soft">확인 전</span>')+'</span></summary>'+
-      '<small style="margin:8px 0 0">채널을 눌러 가며 올라갈 모습을 봐 주세요. 채널마다 글과 그림이 달라요.</small>'+
+    return '<details class="pl"'+(open?' open':'')+'><summary><span class="pf">'+(+d[1])+'월 '+(+d[2])+(only?'일 글':'일에 올라가요')+'</span><b>'+esc(c.title)+'</b><span class="ps">'+(only?(DONE(c.id)?'<span class="chip ok">다 올렸어요</span>':'<span class="chip warn">올려 주세요</span>'):/^게시 완료/.test(c.status)?'<span class="chip ok">올라갔어요</span>':okd?'<span class="chip ok">좋아요</span>':fx?'<span class="chip warn">고치는 중</span>':'<span class="chip soft">확인 전</span>')+'</span></summary>'+
+      '<small style="margin:8px 0 0">'+(only?'틱톡과 블로그 탭을 눌러 글을 복사해 주세요.':'채널을 눌러 가며 올라갈 모습을 봐 주세요. 채널마다 글과 그림이 달라요.')+'</small>'+
       '<div class="ctabs">'+tabs.map(function(x){return '<button class="ctab'+(x[0]===cur?' on':'')+'" data-wtab="'+esc(c.id)+'|'+x[0]+'"><img src="icons/'+x[2]+'" alt="">'+x[1]+'</button>';}).join('')+'</div>'+
       (cur?chanHtml(c,cur):'')+
       (fx&&c.ownerMemo?'<small>보내신 말: '+esc(c.ownerMemo)+'</small>':'')+
