@@ -253,6 +253,15 @@ h2{font-size:clamp(30px,4vw,48px);line-height:1.22;letter-spacing:-.045em;font-w
 .plan.top .pbtn{background:var(--blue)}.plan.top .pbtn:hover{background:#1C4FD8}
 .plan.top ul{border-color:var(--line)}.plan.top li svg{color:var(--blue)}
 .plan .badge{position:absolute;left:50%;top:-15px;transform:translateX(-50%);background:var(--sun);color:#1B1B00;font-weight:900;font-size:14px;border-radius:999px;padding:7px 16px;white-space:nowrap}
+.eb{margin:-6px 0 18px;background:#FFF7CC;color:#5C4A00;border-radius:14px;padding:12px 14px 12px}
+.eb .ebt{margin:0 0 8px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+.eb .ebt span{background:#FF5A36;color:#fff;border-radius:999px;padding:2px 10px;font-size:12.5px}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cd div{background:#1B1B00;color:#FFE45C;border-radius:10px;text-align:center;padding:7px 0 5px}
+.cd b{display:block;font-size:24px;font-weight:900;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.cd small{font-size:11.5px;color:#E8DFA8;font-weight:700}
+.eb .ebn{margin:8px 0 0;font-size:12.5px;line-height:1.45}
+.plan.top .won s{text-decoration:line-through}
 .plan .early{margin:-6px 0 18px;background:#FFF7CC;color:#5C4A00;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}
 .pnote{list-style:none;display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;margin:34px 0 0;padding:0;color:#AFC0F5;font-size:14.5px}
 .pnote li:before{content:"✓";color:var(--sun);font-weight:900;margin-right:6px}
@@ -340,7 +349,7 @@ footer a{color:var(--ink2)}
       <p class="lead">대표님 사진과 가게 사진만 주세요. 쇼츠, 카드뉴스, 글을 만들어 다섯 채널에 올려 드려요. 대표님은 좋아요만 누르면 돼요.</p>
       <div class="chrow"><span><img src="icons/instagram.png" alt="">인스타그램</span><span><img src="icons/threads.svg" alt="">스레드</span><span><img src="icons/daangn.png" alt="">당근</span><span><img src="icons/naver-blog.png" alt="">블로그</span><span><img src="icons/tiktok.svg" alt="">틱톡</span></div>
       <div class="cta"><a class="btn sun" href="taste.html">사진 두 장으로 맛보기 받기</a><a class="btn line" href="start.html#join">바로 3주 무료 시작</a></div>
-      <p class="fine">10초 맛보기 쇼츠를 먼저 보고 정하세요. 1월 4일까지 신청하시면 쇼츠 요금제 첫 3개월 월 29만 원. 결제 정보는 받지 않아요.</p>
+      <p class="fine">10초 맛보기 쇼츠를 먼저 보고 정하세요. <span data-eb>1월 4일까지 신청하시면 쇼츠 요금제 첫 3개월 월 29만 원. </span>결제 정보는 받지 않아요.</p>
     </div>
     <div class="stage" aria-hidden="true">
       <div class="deck"><figure class="dk on" data-i="0"><div class="sl"><img src="img/nail-c1.jpg?v=1202f" alt="" loading="eager"><img src="img/nail-c2.jpg?v=1202f" alt="" loading="eager"></div><figcaption>네일 매장</figcaption></figure><figure class="dk" data-i="1"><div class="sl"><img src="img/hair-c1.jpg?v=1202f" alt="" loading="eager"><img src="img/hair-c2.jpg?v=1202f" alt="" loading="eager"></div><figcaption>헤어 매장</figcaption></figure><figure class="dk" data-i="2"><div class="sl"><img src="img/bake-c1.jpg?v=1202f" alt="" loading="lazy"><img src="img/bake-c2.jpg?v=1202f" alt="" loading="lazy"></div><figcaption>빵집</figcaption></figure><figure class="dk" data-i="3"><div class="sl"><img src="img/pila-c1.jpg?v=1202f" alt="" loading="lazy"><img src="img/pila-c2.jpg?v=1202f" alt="" loading="lazy"></div><figcaption>필라테스 매장</figcaption></figure><figure class="dk" data-i="4"><div class="sl"><img src="img/pet-c1.jpg?v=1202f" alt="" loading="lazy"><img src="img/pet-c2.jpg?v=1202f" alt="" loading="lazy"></div><figcaption>애견미용 매장</figcaption></figure><div class="dots"><i title="네일 매장"></i><i title="헤어 매장"></i><i title="빵집"></i><i title="필라테스 매장"></i><i title="애견미용 매장"></i></div></div>
@@ -400,7 +409,7 @@ footer a{color:var(--ink2)}
 
 <section class="offer" id="free"><div class="wrap">
   <div class="ol">
-    <p class="kick"><span>1월 4일까지</span>쇼츠 첫 3개월 월 29만 원</p>
+    <p class="kick" data-eb><span>1월 4일까지</span>쇼츠 첫 3개월 월 29만 원</p>
     <h2><em>3주</em> 동안<br>무료로 맡겨 보세요</h2>
     <p class="sub">하루 주제 하나를 인스타, 스레드, 틱톡, 당근, 블로그에 맞게 따로 만들어요. 하루 5개, 한 주 25개, 3주면 75개에 대표님 쇼츠 3편까지요. 3주 뒤 계속 쓰실 때만 월 결제로 넘어가고, 체험하는 동안 결제 정보는 받지 않아요.</p>
     <div class="coupon">
@@ -427,8 +436,12 @@ footer a{color:var(--ink2)}
     <article class="plan top">
       <span class="badge">추천</span>
       <h3>쇼츠</h3><p class="for">촬영 없이 대표님 영상까지</p>
-      <p class="won"><b>39</b><span>만 원<small>/ 월</small></span></p>
-      <p class="early">할인 중 · 1월 4일까지 신청하시면 <b>첫 3개월 월 29만 원</b><br>석 달이면 30만 원 아끼세요</p>
+      <p class="won" id="ebWon"><s>정가 월 39만 원</s><b>29</b><span>만 원<small>/ 월 · 첫 3개월</small></span></p>
+      <div class="eb" id="eb">
+        <p class="ebt"><span>얼리버드</span>할인이 끝나기까지</p>
+        <div class="cd" aria-live="off"><div><b id="cdD">--</b><small>일</small></div><div><b id="cdH">--</b><small>시간</small></div><div><b id="cdM">--</b><small>분</small></div><div><b id="cdS">--</b><small>초</small></div></div>
+        <p class="ebn">1월 4일 밤 12시까지 신청하신 분만 · 석 달이면 30만 원 아껴요</p>
+      </div>
       <a class="pbtn" href="start.html#join">3주 무료로 시작</a>
       <ul><li class=""><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>기본에 든 것 전부</li><li class=""><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>촬영 없는 대표님 쇼츠 주 1편</b></li><li class=""><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>인스타 릴스와 틱톡에 올려요</li></ul>
     </article>
@@ -518,6 +531,24 @@ footer a{color:var(--ink2)}
     setInterval(function(){ if(user) return; var r=box.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return; k=(k+1)%T.length; T[k].click(); user=false; },4500); })();
   if(window.LF_KAKAO){ ['kk','kk2'].forEach(function(id){ var a=document.getElementById(id); a.href=window.LF_KAKAO; a.hidden=false; }); document.body.classList.add('haskk'); }
   var top=document.getElementById('top'); function sc(){ top.classList.toggle('sc',window.scrollY>40); } window.addEventListener('scroll',sc,{passive:true}); sc();
+})();
+</script>
+<script>
+(function(){
+  var END=new Date('2027-01-04T23:59:59+09:00').getTime(), box=document.getElementById('eb'); if(!box) return;
+  function p(n){return (n<10?'0':'')+n;}
+  function tick(){
+    var t=END-Date.now();
+    if(t<=0){ box.remove(); var w=document.getElementById('ebWon'); if(w) w.innerHTML='<b>39</b><span>만 원<small>/ 월</small></span>';
+      [].forEach.call(document.querySelectorAll('[data-eb]'),function(e){e.remove();}); return; }
+    var s=Math.floor(t/1000);
+    document.getElementById('cdD').textContent=Math.floor(s/86400);
+    document.getElementById('cdH').textContent=p(Math.floor(s%86400/3600));
+    document.getElementById('cdM').textContent=p(Math.floor(s%3600/60));
+    document.getElementById('cdS').textContent=p(s%60);
+    setTimeout(tick,1000-Date.now()%1000);
+  }
+  tick();
 })();
 </script>
 </body>

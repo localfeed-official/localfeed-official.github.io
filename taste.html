@@ -39,7 +39,7 @@ select.in{appearance:auto}
       <b style="font-size:17px">이렇게 진행돼요</b>
       <div class="steps3"><div><b>1</b><span>사진 두 장<br>올리기</span></div><div><b>2</b><span>10초 맛보기<br>쇼츠 받기</span></div><div><b>3</b><span>마음에 들면<br>3주 무료</span></div></div>
       <small style="display:block;color:var(--s);font-size:13.5px;line-height:1.6;margin-top:12px">3주 무료 체험 동안 다섯 채널 콘텐츠 75개와 대표님 쇼츠 3편이 만들어져요. 맛보기도 체험도 결제 정보는 받지 않아요.</small>
-      <div class="deal"><b>할인 중</b> · 1월 4일까지 신청하시면 쇼츠 요금제(월 39만 원)를 첫 3개월 <b>월 29만 원</b>에 쓰실 수 있어요.</div>
+      <div class="deal" id="deal"><b>얼리버드</b> · 1월 4일까지 신청하시면 쇼츠 요금제(월 39만 원)를 첫 3개월 <b>월 29만 원</b>에 쓰실 수 있어요.<br><b>할인 마감까지 <span id="cd" style="font-variant-numeric:tabular-nums">-</span></b></div>
     </div>
 
     <div class="card">
@@ -127,6 +127,13 @@ select.in{appearance:auto}
         if(!(function(){try{return LS.getItem('lf_key');}catch(x){return null;}})()) $('done').querySelector('a').href='my.html?store='+encodeURIComponent(store)+'&key='+encodeURIComponent(key); })
       .catch(function(err){ M.textContent=(err&&err.message)||'잠시 뒤 다시 해 주세요.'; b.disabled=false; b.textContent=t; });
   };
+})();
+</script>
+<script>
+(function(){ var END=new Date('2027-01-04T23:59:59+09:00').getTime(), d=document.getElementById('deal'), c=document.getElementById('cd');
+  function p(n){return (n<10?'0':'')+n;}
+  (function t(){ var r=END-Date.now(); if(r<=0){ if(d) d.remove(); return; } var s=Math.floor(r/1000);
+    c.textContent=Math.floor(s/86400)+'일 '+p(Math.floor(s%86400/3600))+':'+p(Math.floor(s%3600/60))+':'+p(s%60); setTimeout(t,1000-Date.now()%1000); })();
 })();
 </script>
 </body>
