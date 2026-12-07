@@ -425,12 +425,34 @@
   // 예시 장: 실제 예시를 보여 준다. 왼쪽은 대표님이 찍은 휴대폰 사진, 오른쪽은 그 사진으로 이 프로그램이 실제로 그린 카드 표지.
   // 장 글의 "화면: 예시 가게 이름 · 표지 큰 글 · 표지 작은 글" 칸을 쓰고, 없으면 설명 안 따옴표 문구나 큰 글을 쓴다
   function exSpec(raw){ var t=String(raw||''), m=t.match(/화면\s*[:：]\s*([^|]+)/), R=rsplit(t.replace(/\|\s*화면\s*[:：][^|]*/,''));
-    var f=m?m[1].split(/\s*[·;\/]\s*/).map(function(x){return unstar(x).trim();}).filter(Boolean):[];
+    var f=m?m[1].split(/\s*[·;]\s*/).map(function(x){return unstar(x).trim();}).filter(Boolean):[];
+    var rows=f.filter(function(x){ return /[:：]/.test(x); }).map(function(x){ return x.split(/\s*[:：]\s*/); }); f=f.filter(function(x){ return !/[:：]/.test(x); });
     var q=(unstar(R.small).match(/['"‘“]([^'"’”]{4,32})['"’”]/)||[])[1];
-    var who=f.length>=2?f[0]:(/네일/.test(t)?'예시 네일':/빵|베이커리/.test(t)?'예시 베이커리':/카페/.test(t)?'예시 카페':/헤어|미용/.test(t)?'예시 헤어':/꽃|플라워/.test(t)?'예시 꽃집':'예시 가게');
-    return {who:who,big:f.length>=2?f[1]:(f[0]||q||unstar(R.big)),small:f.length>=3?f[2]:''}; }
+    var kind=/네일/.test(t)?'nail':/빵|베이커리/.test(t)?'bake':/카페|커피/.test(t)?'cafe':/헤어|미용/.test(t)?'hair':/꽃|플라워/.test(t)?'flower':'';
+    var who=f.length>=2?f[0]:({nail:'예시 네일',bake:'예시 베이커리',cafe:'예시 카페',hair:'예시 헤어',flower:'예시 꽃집'}[kind]||'예시 가게');
+    var price=rows.length||/가격|메뉴판|요금/.test(unstar(R.big)+' '+unstar(R.small)+' '+(f[1]||''));
+    // 가격 장인데 줄이 안 적혀 있으면 업종별 예시 가격표(예시 가게 화면이라는 표시와 함께만 쓴다)
+    if(price&&!rows.length) rows=({nail:[['기본 젤 원컬러','40,000원'],['그라데이션','50,000원'],['아트 추가','10,000원부터'],['젤 제거','10,000원']],
+      bake:[['소금빵','3,500원'],['크루아상','4,200원'],['식빵(한 덩이)','6,500원'],['오늘의 스콘','3,800원']],
+      cafe:[['아메리카노','4,000원'],['카페라떼','4,800원'],['바닐라라떼','5,300원'],['오늘의 디저트','5,500원']],
+      hair:[['여성 커트','25,000원'],['남성 커트','18,000원'],['펌','80,000원부터'],['염색','70,000원부터']],
+      flower:[['한 송이 포장','8,000원'],['미니 꽃다발','25,000원'],['꽃다발','45,000원부터'],['꽃바구니','60,000원부터']]}[kind]||[['대표 메뉴','15,000원'],['인기 메뉴','18,000원'],['세트','25,000원'],['추가','3,000원']]);
+    return {who:who,big:f.length>=2?f[1]:(f[0]||q||unstar(R.big)),small:f.length>=3?f[2]:'',rows:price?rows.slice(0,5):[]}; }
+  // 가격 안내 카드: 위에는 가게 실물 사진, 아래에는 가격표
+  function priceCard(img,sp){ var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var ctx=cv.getContext('2d'); ctx.textBaseline='top'; var acc='#E9B872', ph=700;
+    ctx.fillStyle='#13100D'; ctx.fillRect(0,0,W,H); pic(ctx,img,0,0,W,ph,function(){ ctx.beginPath(); ctx.rect(0,0,W,ph); },'#13100D');
+    var g=ctx.createLinearGradient(0,ph-300,0,ph); g.addColorStop(0,'rgba(19,16,13,0)'); g.addColorStop(1,'rgba(19,16,13,1)'); ctx.fillStyle=g; ctx.fillRect(0,ph-300,W,302);
+    var g2=ctx.createLinearGradient(0,0,0,220); g2.addColorStop(0,'rgba(0,0,0,.45)'); g2.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g2; ctx.fillRect(0,0,W,220);
+    one(ctx,sp.who,72,62,30,'800',FF.g,'#fff');
+    var y=T(ctx,sp.big,72,ph-60,W-144,2,[70,62,56],'900',FF.g,'#fff',1.2); box(ctx,72,y+22,120,10,5,acc); y+=70;
+    var rh=Math.min(104,Math.floor((H-110-y)/Math.max(1,sp.rows.length)));
+    sp.rows.forEach(function(r,k){ var yy=y+k*rh; ctx.fillStyle='rgba(255,255,255,.12)'; ctx.fillRect(72,yy,W-144,2);
+      one(ctx,r[0],72,yy+rh/2-20,40,'700',FF.g,'#fff'); one(ctx,r[1]||'',W-72,yy+rh/2-21,42,'800',FF.g,acc,'right'); });
+    ctx.fillStyle='rgba(255,255,255,.12)'; ctx.fillRect(72,y+sp.rows.length*rh,W-144,2);
+    if(sp.small) one(ctx,sp.small,72,H-84,26,'600',FF.g,'rgba(255,255,255,.6)');
+    return cv; }
   function exShot(img,raw,o){ if(!img||!S.seriesL) return null; var sp=exSpec(raw), CW=1200, CH=834, cv=document.createElement('canvas'); cv.width=CW; cv.height=CH; var ctx=cv.getContext('2d'); ctx.textBaseline='top';
-    var save=AT, card; AT=null; try{ card=drawSkin(guess(sp.who,sp.who),[{label:'표지',text:sp.big+(sp.small?' | '+sp.small:'')}],{name:sp.who,pics:[img],cover:img,last:img,credit:false})[0]; } catch(e){ card=null; } finally{ AT=save; }
+    var save=AT, card; AT=null; try{ card=sp.rows.length?priceCard(img,sp):drawSkin(guess(sp.who,sp.who),[{label:'표지',text:sp.big+(sp.small?' | '+sp.small:'')}],{name:sp.who,pics:[img],cover:img,last:img,credit:false})[0]; } catch(e){ card=null; } finally{ AT=save; }
     if(!card) return null;
     var g=ctx.createLinearGradient(0,0,CW,CH); g.addColorStop(0,'#1B1F28'); g.addColorStop(1,'#11141A'); ctx.fillStyle=g; ctx.fillRect(0,0,CW,CH);
     var w0=img.videoWidth||img.naturalWidth||img.width, h0=img.videoHeight||img.naturalHeight||img.height;
