@@ -41,7 +41,7 @@
   function chip(ctx,text,x,y,size,wt,fam,bg,fg,padX,padY,al){ ctx.font=wt+' '+size+'px '+fam; var w=ctx.measureText(text).width+padX*2, h=size+padY*2, xx=al==='right'?x-w:al==='center'?x-w/2:x; box(ctx,xx,y,w,h,h/2,bg); one(ctx,text,xx+padX,y+padY+1,size,wt,fam,fg); return w; }
   function paw(ctx,x,y,s,c){ ctx.fillStyle=c; ctx.beginPath(); ctx.ellipse(x,y+s*.25,s*.42,s*.34,0,0,7); ctx.fill(); [[-.42,-.2],[-.15,-.45],[.15,-.45],[.42,-.2]].forEach(function(p){ ctx.beginPath(); ctx.ellipse(x+p[0]*s,y+p[1]*s,s*.15,s*.19,0,0,7); ctx.fill(); }); }
   function star(ctx,x,y,r,c){ ctx.fillStyle=c; ctx.beginPath(); for(var i=0;i<8;i++){ var a=i*Math.PI/4-Math.PI/2, rr2=i%2?r*.38:r; ctx.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2); } ctx.closePath(); ctx.fill(); }
-  function split(t){ var p=String(t||'').split(/\s*\|\s*/), it=p.length>2?p.slice(2).join(' ; ').split(/\s*;\s*/).map(function(x){return x.trim();}).filter(Boolean).slice(0,3):[]; return {big:unstar(p[0]||'').trim(),small:unstar(p[1]||'').trim(),items:it.map(unstar)}; }
+  function split(t){ var p=String(t||'').replace(/\|\s*화면\s*[:：][^|]*/,'').split(/\s*\|\s*/), it=p.length>2?p.slice(2).join(' ; ').split(/\s*;\s*/).map(function(x){return x.trim();}).filter(Boolean).slice(0,3):[]; return {big:unstar(p[0]||'').trim(),small:unstar(p[1]||'').trim(),items:it.map(unstar)}; }
   function handle(o){ return o.insta?'@'+String(o.insta).replace(/^@/,''):''; }
 
   // ---------- 9가지 디자인 ----------
@@ -305,7 +305,7 @@
   // 글 안에서 *별표*로 감싼 말은 강조색. 결론 장에서는 형광펜처럼 칠한다.
   function rgba(c,a){ var m=String(c).match(/\d+/g); if(String(c)[0]==='#'){ var h=c.replace('#',''); if(h.length===3) h=h.split('').map(function(x){return x+x;}).join(''); var n=parseInt(h,16); m=[n>>16&255,n>>8&255,n&255]; } return 'rgba('+m[0]+','+m[1]+','+m[2]+','+a+')'; }
   function lum(c){ var m=String(hexmix(c,'w',0)).match(/\d+/g).map(Number); return (0.299*m[0]+0.587*m[1]+0.114*m[2])/255; }
-  function rsplit(t){ var p=String(t||'').split(/\s*\|\s*/), it=p.length>2?p.slice(2).join(' ; ').split(/\s*;\s*/).map(function(x){return x.trim();}).filter(Boolean).slice(0,6):[]; return {big:(p[0]||'').trim(),small:(p[1]||'').trim(),items:it}; }
+  function rsplit(t){ var p=String(t||'').replace(/\|\s*화면\s*[:：][^|]*/,'').split(/\s*\|\s*/), it=p.length>2?p.slice(2).join(' ; ').split(/\s*;\s*/).map(function(x){return x.trim();}).filter(Boolean).slice(0,6):[]; return {big:(p[0]||'').trim(),small:(p[1]||'').trim(),items:it}; }
   function unstar(t){ return String(t||'').replace(/\*/g,''); }
   function rich(ctx,raw,x,y,maxW,maxLines,sizes,wt,fam,col,acc,lh,mode,hlInk){ raw=String(raw||'').replace(/\s+/g,' ').trim(); if(!raw) return y;
     var plain='',flag=[],on=false; for(var q=0;q<raw.length;q++){ var ch=raw[q]; if(ch==='*'){ on=!on; continue; } plain+=ch; flag.push(on); }
@@ -385,6 +385,7 @@
         else this.rows(ctx,c,list,y,{rh:rh,kv:kd==='tbl',num:kd==='sum',st:450});
         this.foot(ctx,c,o,n); return; }
       // 목록·단계·사진·예시: 글 옆(또는 아래)에 사진 카드. 카드 모양은 사진 비율을 따른다
+      if(kd==='ex'){ var shot=exShot(o.ex||img,s.raw||s.big,o); if(shot) img=shot; }
       var isStep=kd==='step', exact=kd==='ex', num=(same<10?'0':'')+same, d=dims(img);
       var labT=kd==='photo'?(lab||'실제로 보면'):exact?(lab||'예시로 보면'):((lab||(isStep?'STEP':'POINT'))+' '+num+(isStep&&tot>1?' / '+(tot<10?'0':'')+tot:''));
       if(!d||(R.items.length&&!exact&&kd!=='photo')){ bgPhoto(ctx,c,img,.86); var lh0=R.items.length?Math.min(5,R.items.length)*96+40:0, th3=mh(ctx,R.big,W-MS*2,3,[78,72,66],'800',1.24), sh3=R.small?mh(ctx,R.small,W-MS*2,3,[38,35,32],'500',1.55)+30:0, y3=mid(58+th3+sh3+lh0);
@@ -420,6 +421,29 @@
   var KEYS=['series','seriesL','magazine','diary','editorial','glass','bold','round','chat','note','receipt','info','poster','pop'];
   // 업종으로 처음 디자인을 고른다(매장 설정에서 바꿀 수 있다)
   function guess(ind,name){ if(/로컬피드|localfeed/i.test(String(name||''))) return 'series'; ind=String(ind||''); return /네일|속눈썹|왁싱|뷰티|피부|에스테|빵|베이커리|카페|디저트|꽃|플라워|애견|반려|펫|키즈|학원|교습|피아노/.test(ind)?'seriesL':'series'; return /미용|헤어|바버|머리/.test(ind)?'magazine':/네일|속눈썹|왁싱|뷰티/.test(ind)?'diary':/필라테스|요가|명상/.test(ind)?'editorial':/피부|에스테|스킨|마사지/.test(ind)?'glass':/PT|헬스|짐|크로스핏|운동|주짓수|복싱/.test(ind)?'bold':/애견|반려|펫|고양이|동물/.test(ind)?'round':/치과|병원|의원|약국|한의원|클리닉/.test(ind)?'chat':/학원|교습|피아노|음악|미술|공부|과외/.test(ind)?'note':/빵|베이커리|카페|디저트|떡|식당|음식|커피/.test(ind)?'receipt':/꽃|플라워|공방|키즈|문구|소품/.test(ind)?'pop':/사진|스튜디오|인테리어|여행|숙소|펜션/.test(ind)?'poster':'info'; }
+
+  // 예시 장: 실제 예시를 보여 준다. 왼쪽은 대표님이 찍은 휴대폰 사진, 오른쪽은 그 사진으로 이 프로그램이 실제로 그린 카드 표지.
+  // 장 글의 "화면: 예시 가게 이름 · 표지 큰 글 · 표지 작은 글" 칸을 쓰고, 없으면 설명 안 따옴표 문구나 큰 글을 쓴다
+  function exSpec(raw){ var t=String(raw||''), m=t.match(/화면\s*[:：]\s*([^|]+)/), R=rsplit(t.replace(/\|\s*화면\s*[:：][^|]*/,''));
+    var f=m?m[1].split(/\s*[·;\/]\s*/).map(function(x){return unstar(x).trim();}).filter(Boolean):[];
+    var q=(unstar(R.small).match(/['"‘“]([^'"’”]{4,32})['"’”]/)||[])[1];
+    var who=f.length>=2?f[0]:(/네일/.test(t)?'예시 네일':/빵|베이커리/.test(t)?'예시 베이커리':/카페/.test(t)?'예시 카페':/헤어|미용/.test(t)?'예시 헤어':/꽃|플라워/.test(t)?'예시 꽃집':'예시 가게');
+    return {who:who,big:f.length>=2?f[1]:(f[0]||q||unstar(R.big)),small:f.length>=3?f[2]:''}; }
+  function exShot(img,raw,o){ if(!img||!S.seriesL) return null; var sp=exSpec(raw), CW=1200, CH=834, cv=document.createElement('canvas'); cv.width=CW; cv.height=CH; var ctx=cv.getContext('2d'); ctx.textBaseline='top';
+    var save=AT, card; AT=null; try{ card=drawSkin(guess(sp.who,sp.who),[{label:'표지',text:sp.big+(sp.small?' | '+sp.small:'')}],{name:sp.who,pics:[img],cover:img,last:img,credit:false})[0]; } catch(e){ card=null; } finally{ AT=save; }
+    if(!card) return null;
+    var g=ctx.createLinearGradient(0,0,CW,CH); g.addColorStop(0,'#1B1F28'); g.addColorStop(1,'#11141A'); ctx.fillStyle=g; ctx.fillRect(0,0,CW,CH);
+    var w0=img.videoWidth||img.naturalWidth||img.width, h0=img.videoHeight||img.naturalHeight||img.height;
+    // 왼쪽: 휴대폰으로 찍은 그대로의 사진(흰 테두리, 살짝 기울임)
+    var pw=380, ph=475, px=70, py=210; ctx.save(); ctx.translate(px+pw/2,py+ph/2); ctx.rotate(-0.04); shadow(ctx,true,40,16,'rgba(0,0,0,.5)'); ctx.fillStyle='#fff'; ctx.fillRect(-pw/2-14,-ph/2-14,pw+28,ph+28); shadow(ctx,false);
+    ctx.beginPath(); ctx.rect(-pw/2,-ph/2,pw,ph); ctx.clip(); var sc=Math.max(pw/w0,ph/h0); ctx.drawImage(img,-w0*sc/2,-h0*sc/2,w0*sc,h0*sc); ctx.restore();
+    chip(ctx,'휴대폰 사진 그대로',px+pw/2,120,28,'800',FF.g,'rgba(255,255,255,.14)','#fff',22,12,'center');
+    // 가운데 화살표
+    ctx.strokeStyle='#8B9BFF'; ctx.fillStyle='#8B9BFF'; ctx.lineWidth=8; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(505,CH/2+20); ctx.lineTo(600,CH/2+20); ctx.stroke(); ctx.beginPath(); ctx.moveTo(624,CH/2+20); ctx.lineTo(592,CH/2-6); ctx.lineTo(592,CH/2+46); ctx.closePath(); ctx.fill();
+    // 오른쪽: 이 사진으로 그린 카드 표지
+    var cw=496, chh=620, cx=650, cy=150; shadow(ctx,true,50,20,'rgba(0,0,0,.55)'); box(ctx,cx,cy,cw,chh,22,'#000'); shadow(ctx,false); ctx.save(); rr(ctx,cx,cy,cw,chh,22); ctx.clip(); ctx.drawImage(card,cx,cy,cw,chh); ctx.restore();
+    chip(ctx,'카드뉴스로 만든 모습',cx+cw/2,70,28,'800',FF.g,'#8B9BFF','#0B0D12',22,12,'center');
+    return cv; }
   function drawSkin(key,P,o){ var sk=S[key], pics=(o.pics&&o.pics.length?o.pics:[o.cover,o.last]).filter(Boolean), n=P.length, mids=P.slice(1,n>2?n-1:n), cnt=mids.length;
     var Pk=function(i){ return pics.length?(i===9?(o.last||pics[pics.length-1]):pics[i%pics.length]):null; };
     var make=function(fn){ var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var ctx=cv.getContext('2d'); ctx.textBaseline='top'; fn(ctx); return cv; };
