@@ -188,7 +188,7 @@
       .catch(function(e){ say(e.message); b.disabled=false; b.textContent='로그인'; }); };
   }
   function ico(p){return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';}
-  var NAV=[['dash','대시보드','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],['stores','매장','<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/>'],['mkt','마케팅','<path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M17 9a4 4 0 0 1 0 6"/>'],['week','이번 주 일정','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['pubs','발행 기록','<path d="M4 12l16-8-6 16-3-6z"/>'],['set','연결 · 설정','<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>']];
+  var NAV=[['dash','대시보드','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],['stores','매장','<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/>'],['mkt','마케팅','<path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M17 9a4 4 0 0 1 0 6"/>'],['talk','소통','<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'],['week','이번 주 일정','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['pubs','발행 기록','<path d="M4 12l16-8-6 16-3-6z"/>'],['set','연결 · 설정','<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>']];
   var KEYS=['place','intro','photos','voice','blog','daangn','igbiz','ig','th','tt'];
   var KNAME={place:'매장 정보',intro:'가게 소개',photos:'사진·얼굴',voice:'목소리',blog:'블로그 주소',daangn:'당근',igbiz:'인스타 비즈니스 전환',ig:'인스타 연결',th:'스레드 연결',tt:'틱톡 연결'};
   function ok(v){return v==='done'||v==='later'||v==='skip';}
@@ -215,7 +215,7 @@
     var c=D.contents.filter(function(x){return x.store===s.code}).length; if(!c) return ['기획 만들 차례','warn'];
     return ['콘텐츠 '+c+'개','ok'];
   }
-  var SHED='', SHDRAFT='', SV='1208a', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
+  var SHED='', SHDRAFT='', SV='1215a', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
   var PK=[['인스타 이름',30,'인스타 → 프로필 편집 → 이름'],['인스타 소개',150,'인스타 → 프로필 편집 → 소개'],['스레드 소개',150,'스레드 → 프로필 편집 → 소개'],['틱톡 이름',30,'틱톡 → 프로필 편집 → 이름'],['틱톡 소개',80,'틱톡 → 프로필 편집 → 소개'],['당근 소개',200,'당근비즈니스 → 비즈프로필 → 소개'],['당근 단골 혜택',40,'당근비즈니스 → 비즈프로필 → 업체 정보 → 단골 혜택'],['블로그 소개',200,'네이버 블로그 → 관리 → 블로그 정보 → 소개글']];
   // 이번 주 일정: 날짜별로 어느 매장의 무엇이 올라가는지
   function refsHtml(s){ var R=REFS[s.code];
@@ -481,6 +481,50 @@
   function ptable(list,withStore){return '<table class="tbl"><thead><tr><th>시각</th>'+(withStore?'<th>매장</th>':'')+'<th>채널</th><th>상태</th><th>내용</th></tr></thead><tbody>'+list.map(function(p){return '<tr><td style="white-space:nowrap">'+esc(p.at)+'</td>'+(withStore?'<td>'+esc(p.name)+'</td>':'')+'<td>'+esc(p.ch)+'</td><td><span class="chip '+(p.status==='게시됨'?'ok':p.status==='요청'?'soft':'bad')+'">'+esc(/^틱톡/.test(p.ch)&&p.status==='게시됨'?'초안 보냄':p.status==='요청'?'올리기 대기':p.status)+'</span></td><td>'+(/^틱톡/.test(p.ch)&&p.status==='게시됨'?'<small>틱톡 앱 알림함에서 눌러 올려요</small> <button class="link" data-tts="'+esc(p.memo)+'" data-store="'+esc(p.store)+'">지금 상태 확인</button>':p.link?'<a href="'+esc(p.link)+'" target="_blank" rel="noopener">게시물 열기</a>':'<small>'+esc(p.memo)+'</small>')+'</td></tr>';}).join('')+'</tbody></table>';}
   V.refs=function(){return '<div class="hd"><h1>레퍼런스 조사</h1></div><div class="box"><h2>업종별 조사 현황</h2>'+(D.industries.length?'<table class="tbl"><thead><tr><th>업종</th><th>모은 글</th><th>마지막 조사</th><th>해시태그</th><th>블로그 키워드</th></tr></thead><tbody>'+D.industries.filter(function(i){ if(!FIL) return true; var s=D.stores.filter(function(x){return x.code===FIL})[0]; return s&&s.industry===i.name; }).map(function(i){return '<tr><td><b>'+esc(i.name)+'</b></td><td>'+(i.running?'<span class="chip soft">조사 중</span>':'<span class="chip '+(i.count?'ok':'')+'">'+i.count+'건</span>')+'</td><td>'+esc(md(i.last)||'-')+'</td><td><small>'+esc(i.ig)+'</small></td><td><small>'+esc(i.blog)+'</small></td></tr>';}).join('')+'</tbody></table>':'<p class="empty">업종이 없습니다.</p>')+'<p class="empty">조사는 매장 상세나 대시보드 알림의 "조사 시작"으로 겁니다. 인스타·틱톡은 10분쯤 뒤에 들어옵니다. 해시태그와 키워드는 시트의 업종 탭에서 고칩니다. <a href="'+esc(D.sheet)+'" target="_blank" rel="noopener">시트 열기</a></p></div>';};
   V.contents=function(){return '<div class="hd"><div><h1>기획 · 콘텐츠</h1><small>기획은 매장별·주별로 묶여 있어요. 먼저 읽어 보고 "매장에 보내기"를 누르면 매장 대표님 화면에 뜹니다.</small></div></div>'+pgroups(F(D.plans),!FIL)+wlist(F(D.works),!FIL);};
+
+  // 소통: 스레드 받은 댓글 → 답장 승인, 댓글 달 곳 → 댓글 승인, 팔로우 추천. 승인 전에는 절대 올리지 않는다
+  var TALK=null, TALKBUSY=false, TST='';
+  function talkLoad(){ if(TALKBUSY) return; TALKBUSY=true; lfApi({action:'admin_talk',k:K,what:'list'}).then(function(r){ TALKBUSY=false; if(!r.ok) throw new Error(r.error); TALK=r.talk; if(tab==='talk') render(); }).catch(function(e){ TALKBUSY=false; if(/^LOGIN/.test(e.message)) return logout(true); say('소통: '+e.message); }); }
+  function talkCall(body,btn,msg){ body.action='admin_talk'; body.k=K; var j=job((btn&&btn.dataset.job)||'소통 · 처리 중'); if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent='처리 중…';}
+    return lfApi(body).then(function(r){ j.end(); if(!r.ok) throw new Error(r.error); if(r.url){ window.open(r.url,'_blank','noopener'); if(btn){btn.disabled=false;btn.textContent=btn.dataset.t;} return; } TALK=r.talk; render(); if(msg) say(msg,true); })
+      .catch(function(e){ j.end(); if(/^LOGIN/.test(e.message)) return logout(true); say('소통: '+e.message); if(btn){btn.disabled=false;btn.textContent=btn.dataset.t;} }); }
+  V.talk=function(){
+    if(!TALK){ talkLoad(); return '<div class="hd"><h1>소통</h1></div><div class="box"><div class="lfload inl"><i></i><i></i><i></i><small>불러오는 중…</small></div></div>'; }
+    var S=TALK.stores, on=S.filter(function(x){return x.on;});
+    if(!TST||!S.some(function(x){return x.code===TST;})) TST=(on[0]||S.filter(function(x){return x.th;})[0]||S[0]||{}).code||'';
+    var st=S.filter(function(x){return x.code===TST;})[0]||{err:{}}, mine=function(L){return L.filter(function(x){return x.store===TST;});};
+    var R=mine(TALK.recv), Tg=mine(TALK.tgt), Fo=mine(TALK.fol);
+    var rw=R.filter(function(x){return x.status==='대기';}), rd=R.filter(function(x){return x.status!=='대기';});
+    var tw=Tg.filter(function(x){return /^(대기|직접 달기)$/.test(x.status);}), td=Tg.filter(function(x){return !/^(대기|직접 달기)$/.test(x.status);});
+    var fw=Fo.filter(function(x){return x.status==='대기';});
+    var errs=Object.keys(st.err||{}).map(function(k){ var e=st.err[k]; return '<div class="caution" style="margin:6px 0"><b>'+({replies:'받은 댓글',search:'댓글 달 곳',insights:'성과',draft:'초안'}[k]||k)+'</b> '+esc(e.at)+' · '+esc(e.msg)+'</div>'; }).join('');
+    var sel='<select class="in" id="tkSt" style="max-width:260px">'+S.map(function(x){return '<option value="'+esc(x.code)+'"'+(x.code===TST?' selected':'')+'>'+esc(x.name)+(x.on?' · 소통 켜짐':'')+(x.th?' '+esc(x.th):' · 스레드 미연결')+'</option>';}).join('')+'</select>';
+    var setb='<div class="box"><div class="hd" style="margin:0 0 10px"><div><h2 style="margin:0">매장 설정</h2><small>운영 방식이 연재형이면 자동 기획(카드뉴스·쇼츠)을 만들지 않고, 넣어 둔 원고만 올려요. 게시 시간이 비어 있으면 오전 11시 이후에 올려요.</small></div></div>'+
+      '<div class="acts" style="flex-wrap:wrap;gap:8px;justify-content:flex-start">'+
+      '<label class="fld" style="margin:0"><span>운영 방식</span><select class="in" id="tkMode"><option'+(st.mode==='매장형'?' selected':'')+'>매장형</option><option'+(st.mode==='연재형'?' selected':'')+'>연재형</option></select></label>'+
+      '<label class="fld" style="margin:0"><span>게시 시간</span><input class="in" id="tkTimes" value="'+esc(st.times||'')+'" placeholder="예: 12:10, 21:00" style="width:150px"></label>'+
+      '<label class="fld" style="margin:0"><span>스레드 주제</span><input class="in" id="tkTopic" value="'+esc(st.topic||'')+'" placeholder="예: 부업" style="width:110px"></label>'+
+      '<label class="fld" style="margin:0"><span>소통</span><select class="in" id="tkOn"><option value="끔">끔</option><option value="켜기"'+(st.on?' selected':'')+'>켜기</option></select></label>'+
+      '<label class="fld" style="margin:0;flex:1;min-width:260px"><span>소통 키워드 (쉼표로)</span><input class="in" id="tkKeys" value="'+esc(st.keys||'')+'" placeholder="부업, 직장인 부업, 퇴근 후"></label></div>'+
+      '<div class="acts" style="margin-top:10px;flex-wrap:wrap;gap:6px;justify-content:flex-start"><button class="btn sm" data-tkset="1">설정 저장</button><button class="btn sm gray" data-tkauth="1">스레드 권한 다시 받기</button><button class="btn sm gray" data-tkrun="replies">지금 댓글 가져오기</button><button class="btn sm gray" data-tkrun="search">지금 댓글 달 곳 찾기</button><button class="btn sm gray" data-tkrun="insights">성과 지금 기록</button></div>'+
+      '<small style="display:block;margin-top:6px">게시 글의 검수 결과나 메모에 "주제: 부업"이라고 적으면 그 주제가 먼저 붙어요. "스레드 권한 다시 받기"는 처음 한 번, 그 계정으로 로그인해 승인해 주세요.</small>'+errs+'</div>';
+    var item=function(x,T){ var wait=x.status==='대기', man=x.status==='직접 달기';
+      return '<div class="wt" style="border:1px solid #E5E8EB;border-radius:12px;padding:12px;margin:8px 0"><div class="wh"><b>@'+esc(x.who)+'</b><span><small>'+esc(x.at)+(T?' · 키워드 '+esc(x.key)+' · 댓글 '+esc(x.replies):'')+'</small> <a class="link" target="_blank" rel="noopener" href="'+esc(x.link)+'">'+(T?'글 열기':'내 글 열기')+'</a></span></div>'+
+        (!T&&x.mine?'<small style="color:#8B95A1">내 글: '+esc(x.mine)+'</small>':'')+'<p style="white-space:pre-wrap;margin:6px 0">'+esc(x.text)+'</p>'+
+        ((wait||man)?'<textarea class="in" data-tkd="'+esc(x.id)+'" rows="2" style="width:100%">'+esc(x.draft)+'</textarea>'+(x.memo?'<small style="color:#B42318">'+esc(x.memo)+'</small>':'')+
+          '<div class="acts" style="margin-top:6px;flex-wrap:wrap;gap:6px">'+(man?'<button class="btn sm gray" data-tkcopy="'+esc(x.id)+'">복사</button><a class="btn sm gray" target="_blank" rel="noopener" href="'+esc(x.link)+'">글 열기</a><button class="btn sm" data-tk="done" data-id="'+esc(x.id)+'">달았어요</button>':
+          '<button class="btn sm gray" data-tk="edit" data-id="'+esc(x.id)+'">직접 고치기</button><button class="btn sm gray" data-tk="revise" data-id="'+esc(x.id)+'">말로 고치기</button><button class="btn sm" data-tk="ok" data-id="'+esc(x.id)+'">승인 (바로 게시)</button>')+'<button class="btn sm gray" data-tk="skip" data-id="'+esc(x.id)+'">건너뛰기</button></div>'
+        :'<small>'+esc(x.kind?x.kind+' · ':'')+esc(x.status)+(x.draft&&x.status==='게시됨'?' · "'+esc(x.draft)+'"':'')+(x.out?' · <a class="link" target="_blank" rel="noopener" href="'+esc(x.out)+'">올린 답장</a>':'')+(x.memo?' · '+esc(x.memo):'')+'</small>')+'</div>'; };
+    var recv='<div class="box"><div class="hd" style="margin:0 0 6px"><div><h2 style="margin:0">받은 댓글 '+rw.length+'건</h2><small>30분마다 최근 7일 내 글의 댓글을 가져와요. 홍보·스팸은 답장을 만들지 않고 건너뛰어요.</small></div></div>'+
+      (rw.length?rw.map(function(x){return item(x,false);}).join(''):'<p class="empty" style="text-align:left">답장할 댓글이 없어요.</p>')+
+      (rd.length?'<details class="more"><summary>처리한 댓글 '+rd.length+'건</summary>'+rd.slice().reverse().map(function(x){return item(x,false);}).join('')+'</details>':'')+'</div>';
+    var tgt='<div class="box"><div class="hd" style="margin:0 0 6px"><div><h2 style="margin:0">댓글 달 곳 '+tw.length+'건</h2><small>매일 오전 11시에 키워드로 24시간 안의 글을 하루 10개까지 골라요. 질문으로 끝나는 글이 먼저예요. API가 남의 글 답글을 거부하면 "복사 → 글 열기"로 폰에서 직접 달아 주세요.</small></div></div>'+
+      (tw.length?tw.map(function(x){return item(x,true);}).join(''):'<p class="empty" style="text-align:left">오늘 고른 글이 없어요.</p>')+
+      (td.length?'<details class="more"><summary>처리한 글 '+td.length+'건</summary>'+td.slice().reverse().map(function(x){return item(x,true);}).join('')+'</details>':'')+'</div>';
+    var fol='<div class="box"><div class="hd" style="margin:0 0 6px"><div><h2 style="margin:0">팔로우할 사람 '+fw.length+'명</h2><small>스레드 공식 API에는 팔로우 기능이 없어서 직접 눌러 주세요. 하루 10명까지 추천해요.</small></div></div>'+
+      (fw.length?fw.map(function(x){return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #F2F4F6"><div><b>@'+esc(x.id)+'</b><br><small>'+esc(x.why)+'</small></div><div style="display:flex;gap:6px;flex-shrink:0"><a class="btn sm gray" target="_blank" rel="noopener" href="'+esc(x.link)+'">프로필 열기</a><button class="btn sm" data-tkf="fol_done" data-id="'+esc(x.id)+'">팔로우함</button><button class="btn sm gray" data-tkf="fol_skip" data-id="'+esc(x.id)+'">건너뛰기</button></div></div>';}).join(''):'<p class="empty" style="text-align:left">추천할 사람이 없어요.</p>')+'</div>';
+    return '<div class="hd"><h1>소통</h1><div class="acts">'+sel+'<button class="btn sm gray" data-tkreload="1">새로고침</button></div></div>'+setb+recv+tgt+fol;
+  };
   V.pubs=function(){return '<div class="hd"><h1>발행 기록</h1></div><div class="box"><h2>최근 '+F(D.publishes).length+'건</h2>'+(F(D.publishes).length?ptable(F(D.publishes),!FIL):'<p class="empty">아직 없습니다.</p>')+'</div>';};
   // ---------- 마케팅 탭: 로컬피드 자체 모집용. 매장용 정보 카드뉴스와 레퍼런스·기획 규칙을 따로 쓴다 ----------
   var MKT_DOC='https://claude.ai/artifact/AvNYgsQ9LWcQnMx4XXJ7CH';
@@ -534,6 +578,24 @@
     if(render.vkey===vkey){ [].forEach.call(document.querySelectorAll('#view details'),function(d){ var sm=d.querySelector('summary'), k=d.dataset.k||d.dataset.wid||d.dataset.shid||(sm?sm.textContent.trim().slice(0,80):''); if(k in keep&&!(editRow&&d.querySelector('#eT'))) d.open=keep[k]; }); window.scrollTo(0,sy); }
     render.vkey=vkey;
     [].forEach.call(document.querySelectorAll('[data-tab]'),function(b){b.onclick=function(){tab=b.dataset.tab;say('');render();window.scrollTo(0,0);};});
+    if(tab==='talk'&&TALK){
+      var tks=$('tkSt'); if(tks) tks.onchange=function(){ TST=tks.value; render(); };
+      [].forEach.call(document.querySelectorAll('[data-tkreload]'),function(b){b.onclick=function(){ TALK=null; render(); };});
+      [].forEach.call(document.querySelectorAll('[data-tkset]'),function(b){b.onclick=function(){ var pairs=[['운영 방식',$('tkMode').value],['게시 시간',$('tkTimes').value.trim()],['스레드 주제',$('tkTopic').value.trim()],['소통',$('tkOn').value],['소통 키워드',$('tkKeys').value.trim()]], i=0;
+        var next=function(){ if(i>=pairs.length) return say('설정을 저장했어요.',true); var p=pairs[i++]; return lfApi({action:'admin_talk',k:K,what:'set',store:TST,id:p[0],value:p[1]}).then(function(r){ if(!r.ok) throw new Error(r.error); TALK=r.talk; if(i>=pairs.length){ render(); say('설정을 저장했어요.',true); } else return next(); }); };
+        b.disabled=true; b.textContent='저장 중…'; next().catch(function(e){ say('설정: '+e.message); b.disabled=false; b.textContent='설정 저장'; }); };});
+      [].forEach.call(document.querySelectorAll('[data-tkauth]'),function(b){b.onclick=function(){ if(!window.confirm('스레드 권한 화면을 새 창으로 열까요? 이 매장 스레드 계정으로 로그인해 승인해 주세요. (메타 앱에 댓글·검색·성과 권한을 먼저 추가해 두어야 해요)')) return; talkCall({what:'auth',store:TST},b); };});
+      [].forEach.call(document.querySelectorAll('[data-tkrun]'),function(b){b.onclick=function(){ b.dataset.job=b.textContent; talkCall({what:'run',store:TST,value:b.dataset.tkrun},b,'다 했어요.'); };});
+      [].forEach.call(document.querySelectorAll('[data-tk]'),function(b){b.onclick=function(){ var w=b.dataset.tk, id=b.dataset.id, ta=document.querySelector('textarea[data-tkd="'+id+'"]'), v=ta?ta.value.trim():'';
+        if(w==='edit'){ if(!v) return say('고칠 글이 비어 있어요.'); return talkCall({what:'edit',id:id,value:v},b,'고친 글을 저장했어요.'); }
+        if(w==='revise'){ var m=(window.prompt('어떻게 고칠까요? 말하듯 적어 주세요. 예: 더 짧게, 반말로, 질문 하나 붙여서','')||'').trim(); if(!m) return; b.dataset.job='초안 고치는 중'; return talkCall({what:'revise',id:id,value:m},b); }
+        if(w==='ok'){ if(!v) return say('보낼 글이 비어 있어요.'); if(!window.confirm('이 글을 지금 스레드에 올릴까요?\n\n'+v)) return; b.dataset.job='스레드에 올리는 중'; return talkCall({what:'ok',id:id,value:v},b); }
+        if(w==='skip') return talkCall({what:'skip',id:id},b);
+        if(w==='done') return talkCall({what:'done',id:id},b); };});
+      [].forEach.call(document.querySelectorAll('[data-tkcopy]'),function(b){b.onclick=function(){ var ta=document.querySelector('textarea[data-tkd="'+b.dataset.tkcopy+'"]'); copy(ta?ta.value:'',b); };});
+      [].forEach.call(document.querySelectorAll('[data-tkf]'),function(b){b.onclick=function(){ talkCall({what:b.dataset.tkf,store:TST,id:b.dataset.id},b); };});
+    }
+
     [].forEach.call(document.querySelectorAll('[data-pimg]'),function(b){ if(BUSY.pimg) b.disabled=true; b.onclick=function(){ makePimg(b.dataset.store,b.dataset.pimg,b); };});
     [].forEach.call(document.querySelectorAll('[data-prof]'),function(b){b.onclick=function(){ var w=b.dataset.prof; if(w==='make'&&!window.confirm('채널 프로필 문구를 만들까요? 이미 있으면 새로 씁니다. 작성 비용이 조금 듭니다.')) return; b.dataset.job='프로필 문구'; call({action:'admin_profile',store:b.dataset.store,what:w},b); };});
     [].forEach.call(document.querySelectorAll('[data-pedit]'),function(b){b.onclick=function(){ editP=b.dataset.pedit||null; render(); };});
