@@ -215,7 +215,7 @@
     var c=D.contents.filter(function(x){return x.store===s.code}).length; if(!c) return ['기획 만들 차례','warn'];
     return ['콘텐츠 '+c+'개','ok'];
   }
-  var SHED='', SHDRAFT='', SV='1215a', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
+  var SHED='', SHDRAFT='', SV='1215b', FIL='', OPENG={}, SEL={}, Q='', ONLY=false, STAB='todo', REFS={}, editP=null;
   var PK=[['인스타 이름',30,'인스타 → 프로필 편집 → 이름'],['인스타 소개',150,'인스타 → 프로필 편집 → 소개'],['스레드 소개',150,'스레드 → 프로필 편집 → 소개'],['틱톡 이름',30,'틱톡 → 프로필 편집 → 이름'],['틱톡 소개',80,'틱톡 → 프로필 편집 → 소개'],['당근 소개',200,'당근비즈니스 → 비즈프로필 → 소개'],['당근 단골 혜택',40,'당근비즈니스 → 비즈프로필 → 업체 정보 → 단골 혜택'],['블로그 소개',200,'네이버 블로그 → 관리 → 블로그 정보 → 소개글']];
   // 이번 주 일정: 날짜별로 어느 매장의 무엇이 올라가는지
   function refsHtml(s){ var R=REFS[s.code];
@@ -505,7 +505,7 @@
       '<label class="fld" style="margin:0"><span>게시 시간</span><input class="in" id="tkTimes" value="'+esc(st.times||'')+'" placeholder="예: 12:10, 21:00" style="width:150px"></label>'+
       '<label class="fld" style="margin:0"><span>스레드 주제</span><input class="in" id="tkTopic" value="'+esc(st.topic||'')+'" placeholder="예: 부업" style="width:110px"></label>'+
       '<label class="fld" style="margin:0"><span>소통</span><select class="in" id="tkOn"><option value="끔">끔</option><option value="켜기"'+(st.on?' selected':'')+'>켜기</option></select></label>'+
-      '<label class="fld" style="margin:0;flex:1;min-width:260px"><span>소통 키워드 (쉼표로)</span><input class="in" id="tkKeys" value="'+esc(st.keys||'')+'" placeholder="부업, 직장인 부업, 퇴근 후"></label></div>'+
+      '<label class="fld" style="margin:0;flex:1;min-width:260px"><span>소통 키워드 (쉼표로)</span><input class="in" id="tkKeys" value="'+esc(st.keys||'')+'" placeholder="부업, 직장인 부업, 퇴근 후"></label></div>'+'<label class="fld" style="margin:10px 0 0"><span>말투 규칙 (답장·댓글 초안이 이 규칙을 먼저 따라요)</span><textarea class="in" id="tkTone" rows="8" style="width:100%;font-size:13px;line-height:1.6">'+esc(st.tone||'')+'</textarea></label>'+
       '<div class="acts" style="margin-top:10px;flex-wrap:wrap;gap:6px;justify-content:flex-start"><button class="btn sm" data-tkset="1">설정 저장</button><button class="btn sm gray" data-tkauth="1">스레드 권한 다시 받기</button><button class="btn sm gray" data-tkrun="replies">지금 댓글 가져오기</button><button class="btn sm gray" data-tkrun="search">지금 댓글 달 곳 찾기</button><button class="btn sm gray" data-tkrun="insights">성과 지금 기록</button></div>'+
       '<small style="display:block;margin-top:6px">게시 글의 검수 결과나 메모에 "주제: 부업"이라고 적으면 그 주제가 먼저 붙어요. "스레드 권한 다시 받기"는 처음 한 번, 그 계정으로 로그인해 승인해 주세요.</small>'+errs+'</div>';
     var item=function(x,T){ var wait=x.status==='대기', man=x.status==='직접 달기';
@@ -581,7 +581,7 @@
     if(tab==='talk'&&TALK){
       var tks=$('tkSt'); if(tks) tks.onchange=function(){ TST=tks.value; render(); };
       [].forEach.call(document.querySelectorAll('[data-tkreload]'),function(b){b.onclick=function(){ TALK=null; render(); };});
-      [].forEach.call(document.querySelectorAll('[data-tkset]'),function(b){b.onclick=function(){ var pairs=[['운영 방식',$('tkMode').value],['게시 시간',$('tkTimes').value.trim()],['스레드 주제',$('tkTopic').value.trim()],['소통',$('tkOn').value],['소통 키워드',$('tkKeys').value.trim()]], i=0;
+      [].forEach.call(document.querySelectorAll('[data-tkset]'),function(b){b.onclick=function(){ var pairs=[['운영 방식',$('tkMode').value],['게시 시간',$('tkTimes').value.trim()],['스레드 주제',$('tkTopic').value.trim()],['소통',$('tkOn').value],['소통 키워드',$('tkKeys').value.trim()],['말투',$('tkTone').value.trim()]], i=0;
         var next=function(){ if(i>=pairs.length) return say('설정을 저장했어요.',true); var p=pairs[i++]; return lfApi({action:'admin_talk',k:K,what:'set',store:TST,id:p[0],value:p[1]}).then(function(r){ if(!r.ok) throw new Error(r.error); TALK=r.talk; if(i>=pairs.length){ render(); say('설정을 저장했어요.',true); } else return next(); }); };
         b.disabled=true; b.textContent='저장 중…'; next().catch(function(e){ say('설정: '+e.message); b.disabled=false; b.textContent='설정 저장'; }); };});
       [].forEach.call(document.querySelectorAll('[data-tkauth]'),function(b){b.onclick=function(){ if(!window.confirm('스레드 권한 화면을 새 창으로 열까요? 이 매장 스레드 계정으로 로그인해 승인해 주세요. (메타 앱에 댓글·검색·성과 권한을 먼저 추가해 두어야 해요)')) return; talkCall({what:'auth',store:TST},b); };});
